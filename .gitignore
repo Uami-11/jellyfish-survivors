@@ -10,3 +10,5 @@ godot/bin/
 
 # Exported games (what you upload to itch)
 build/
+
+README.md

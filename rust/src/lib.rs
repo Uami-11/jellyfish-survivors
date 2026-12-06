@@ -1,5 +1,8 @@
 use godot::prelude::*;
 
+mod core;
+mod world;
+
 struct GodotRust;
 
 #[gdextension]

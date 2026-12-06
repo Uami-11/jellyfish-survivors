@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bvyvj0esbebv1"]
+
+[ext_resource type="Texture2D" uid="uid://4vdg4mc1vm0m" path="res://scenes/characters/player/placeholder.tres" id="1_7uws0"]
+
+[node name="Player" type="Player" unique_id=937224264 node_paths=PackedStringArray("sprite")]
+sprite = NodePath("Sprite2D")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1192327439]
+texture = ExtResource("1_7uws0")
