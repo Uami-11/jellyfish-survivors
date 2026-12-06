@@ -21,6 +21,7 @@ position = Vector2(16, 16)
 texture = ExtResource("1_o5qli")
 
 [node name="Camera2D" type="FollowCamera" parent="World" unique_id=2020465221 node_paths=PackedStringArray("player")]
+lead_distance = 0.0
 player = NodePath("../Lane/Player")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1504793360]
