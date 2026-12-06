@@ -3,7 +3,9 @@ use godot::prelude::*;
 
 use super::player::Player;
 
-/// Follows the player on x and pins itself to the lane's y.
+/// Locks to the player's x (whole pixels) and eases a look-ahead offset in the
+/// facing direction. Only the offset is smoothed, and both parts are rounded
+/// separately, so the player's screen position always moves in whole pixels.
 #[derive(GodotClass)]
 #[class(init, base=Camera2D)]
 pub struct FollowCamera {
@@ -13,14 +15,22 @@ pub struct FollowCamera {
     #[init(val = 135.0)]
     lane_y: f32,
 
-    /// Higher values catch up faster. 0 = instant.
+    /// How far the camera pushes ahead in the facing direction. 0 = locked on player.
     #[export]
-    #[init(val = 10.0)]
-    follow_speed: f32,
+    #[init(val = 40.0)]
+    lead_distance: f32,
+
+    /// How quickly the lead eases toward the facing side. 0 = instant.
+    #[export]
+    #[init(val = 6.0)]
+    lead_speed: f32,
 
     /// Assign the Player node in the inspector.
     #[export]
     player: OnEditor<Gd<Player>>,
+
+    /// Current eased look-ahead offset (not exported).
+    lead: f32,
 }
 
 #[godot_api]
@@ -33,24 +43,26 @@ impl FollowCamera {
 
 #[godot_api]
 impl ICamera2D for FollowCamera {
-    fn ready(&mut self) {
-        // We do our own smoothing; don't let the engine fight us.
-        self.base_mut().set_position_smoothing_enabled(false);
-    }
-
     fn process(&mut self, delta: f64) {
-        let target_x = self.player.bind().get_x();
+        // Borrow the player in a small block so bind() ends before we touch self.
+        let (player_x, facing) = {
+            let player = self.player.bind();
+            (player.get_x(), player.get_facing() as f32)
+        };
 
-        let current = self.base().get_position();
-        let t = if self.follow_speed <= 0.0 {
+        let target_lead = facing * self.lead_distance;
+        let t = if self.lead_speed <= 0.0 {
             1.0
         } else {
-            1.0 - (-self.follow_speed * delta as f32).exp()
+            1.0 - (-self.lead_speed * delta as f32).exp()
         };
-        let x = current.x + (target_x - current.x) * t;
-        let lane_y = self.lane_y;
-        let position = Vector2::new(x, lane_y).round();
+        self.lead += (target_lead - self.lead) * t;
 
-        self.base_mut().set_position(position);
+        // Round the two parts separately: the player's screen offset
+        // is then -round(lead), which only changes in whole-pixel steps.
+        let x = player_x.round() + self.lead.round();
+        let y = self.lane_y.round();
+
+        self.base_mut().set_position(Vector2::new(x, y));
     }
 }
