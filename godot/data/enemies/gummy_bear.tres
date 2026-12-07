@@ -1,0 +1,14 @@
+[gd_resource type="EnemyData" format=3 uid="uid://b1uy1wq7qdca8"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_o61a5"]
+size = Vector2(32, 32)
+
+[resource]
+id = &"gummy_bear"
+display_name = "Gummy Bear"
+max_hp = 20.0
+speed = 35.0
+contact_damage = 10.0
+half_width = 16.0
+honey_value = 1
+texture = SubResource("PlaceholderTexture2D_o61a5")

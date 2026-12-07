@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://by4xkboum2wsq"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_gj13c"]
+size = Vector2(32, 32)
+
+[node name="Enemy" type="Enemy" unique_id=777957001 node_paths=PackedStringArray("sprite")]
+sprite = NodePath("Sprite2D")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1320344152]
+texture = SubResource("PlaceholderTexture2D_gj13c")

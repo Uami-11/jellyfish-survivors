@@ -1,6 +1,11 @@
 use godot::classes::{Input, Node2D, Sprite2D};
 use godot::prelude::*;
 
+use crate::core::autoload;
+
+/// How long the player is invulnerable and flashing after a hit.
+const IFRAME_DURATION: f32 = 0.5;
+
 /// The player is a single point on the lane's x axis.
 #[derive(GodotClass)]
 #[class(init, base=Node2D)]
@@ -14,10 +19,22 @@ pub struct Player {
     #[init(val = -1)]
     facing: i32,
 
-    #[init(val = 100.0)]
-    current_hp: f32,
+    #[export]
     #[init(val = 100.0)]
     max_hp: f32,
+
+    #[init(val = 100.0)]
+    current_hp: f32,
+
+    #[export]
+    #[init(val = 16.0)]
+    pub half_width: f32,
+
+    #[init(val = 0.0)]
+    iframes: f32,
+
+    #[init(val = false)]
+    dead: bool,
 
     #[export]
     sprite: OnEditor<Gd<Sprite2D>>,
@@ -41,33 +58,60 @@ impl Player {
     }
 
     #[func]
-    pub fn get_max_hp(&self) -> f32 {
-        self.max_hp
+    pub fn is_dead(&self) -> bool {
+        self.dead
+    }
+
+    #[func]
+    pub fn take_damage(&mut self, amount: f32) {
+        if self.dead || self.iframes > 0.0 {
+            return;
+        }
+
+        self.current_hp = (self.current_hp - amount).max(0.0);
+        self.iframes = IFRAME_DURATION;
+
+        let events = autoload::events(&self.base());
+        events
+            .signals()
+            .player_hurt()
+            .emit(self.current_hp, self.max_hp);
+
+        if self.current_hp <= 0.0 {
+            // Set this before emitting so a re-entrant hit can't emit twice.
+            self.dead = true;
+            events.signals().player_died().emit();
+        }
     }
 }
 
 #[godot_api]
 impl INode2D for Player {
     fn ready(&mut self) {
+        self.current_hp = self.max_hp;
         self.apply_facing();
     }
 
     fn process(&mut self, delta: f64) {
-        let axis = Input::singleton().get_axis("move_left", "move_right");
+        if !self.dead {
+            let axis = Input::singleton().get_axis("move_left", "move_right");
 
-        if axis > 0.0 {
-            self.facing = 1;
-        } else if axis < 0.0 {
-            self.facing = -1;
+            if axis > 0.0 {
+                self.facing = 1;
+            } else if axis < 0.0 {
+                self.facing = -1;
+            }
+
+            if axis != 0.0 {
+                let mut pos = self.base().get_position();
+                pos.x += axis * self.move_speed * delta as f32;
+                self.base_mut().set_position(pos);
+            }
+
+            self.apply_facing();
         }
 
-        if axis != 0.0 {
-            let mut pos = self.base().get_position();
-            pos.x += axis * self.move_speed * delta as f32;
-            self.base_mut().set_position(pos);
-        }
-
-        self.apply_facing();
+        self.tick_iframes(delta);
     }
 }
 
@@ -75,5 +119,25 @@ impl Player {
     fn apply_facing(&mut self) {
         let flip = self.facing < 0;
         self.sprite.set_flip_h(flip);
+    }
+
+    fn tick_iframes(&mut self, delta: f64) {
+        if self.iframes <= 0.0 {
+            return;
+        }
+
+        self.iframes = (self.iframes - delta as f32).max(0.0);
+
+        if self.iframes > 0.0 {
+            let alpha = if ((self.iframes * 20.0) as i32) % 2 == 0 {
+                0.35
+            } else {
+                1.0
+            };
+            self.sprite
+                .set_modulate(Color::from_rgba(1.0, 1.0, 1.0, alpha));
+        } else {
+            self.sprite.set_modulate(Color::WHITE);
+        }
     }
 }
