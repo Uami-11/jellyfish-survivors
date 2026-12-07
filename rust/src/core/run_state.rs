@@ -1,5 +1,7 @@
 use godot::prelude::*;
 
+use super::stats::Stats;
+
 /// XP required for the first level-up. Placeholder; the real curve comes later.
 const FIRST_XP_TO_NEXT: i32 = 5;
 
@@ -87,5 +89,13 @@ impl RunState {
     #[func]
     pub fn get_kill_count(&self) -> i32 {
         self.kill_count
+    }
+}
+
+impl RunState {
+    /// Computed multipliers. Step 7 recomputes this from upgrades; for now the
+    /// neutral values keep every weapon at its base numbers.
+    pub fn stats(&self) -> Stats {
+        Stats::default()
     }
 }

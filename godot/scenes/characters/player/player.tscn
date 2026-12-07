@@ -1,9 +1,24 @@
 [gd_scene format=3 uid="uid://bvyvj0esbebv1"]
 
 [ext_resource type="Texture2D" uid="uid://4vdg4mc1vm0m" path="res://scenes/characters/player/placeholder.tres" id="1_7uws0"]
+[ext_resource type="WeaponData" uid="uid://bshdlrvipyf2" path="res://data/weapons/charging_cable_whip.tres" id="2_t61fv"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_gj13c"]
+size = Vector2(56, 6)
 
 [node name="Player" type="Player" unique_id=937224264 node_paths=PackedStringArray("sprite")]
 sprite = NodePath("Sprite2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1192327439]
 texture = ExtResource("1_7uws0")
+
+[node name="Weapons" type="Node2D" parent="." unique_id=947914148]
+position = Vector2(16, 16)
+
+[node name="Weapon" type="Weapon" parent="Weapons" unique_id=1215965438 node_paths=PackedStringArray("player", "slash_visual")]
+data = ExtResource("2_t61fv")
+player = NodePath("../..")
+slash_visual = NodePath("Slash Visual")
+
+[node name="Slash Visual" type="Sprite2D" parent="Weapons/Weapon" unique_id=258995936]
+texture = SubResource("PlaceholderTexture2D_gj13c")
