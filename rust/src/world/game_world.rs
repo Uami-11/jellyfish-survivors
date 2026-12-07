@@ -56,9 +56,9 @@ impl INode2D for GameWorld {
 }
 
 impl GameWorld {
-    fn on_enemy_died(&mut self, x: f32, id: StringName) {
+    fn on_enemy_died(&mut self, x: f32, data: Gd<crate::data::enemy_data::EnemyData>) {
         let kills = autoload::run_state(&self.base()).bind().get_kill_count();
-        godot_print!("enemy_died: x={x:.1}, id={id}, kills={kills}");
+        godot_print!("enemy_died: x={x:.1}, id={}, kills={kills}", data.bind().id);
     }
 
     fn on_player_died(&mut self) {
@@ -66,6 +66,9 @@ impl GameWorld {
             return;
         }
         self.game_over = true;
+        autoload::run_state(&self.base())
+            .bind_mut()
+            .set_running(false);
 
         let elapsed = autoload::run_state(&self.base()).bind().get_elapsed_time();
 

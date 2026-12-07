@@ -211,17 +211,19 @@ impl INode2D for EnemyManager {
 
 impl EnemyManager {
     fn despawn(&mut self, enemy: &mut Gd<Enemy>) {
-        let (x, id) = {
+        let (x, data) = {
             let enemy = enemy.bind();
-            (enemy.get_x(), enemy.get_data_id())
+            (enemy.get_x(), enemy.get_data())
         };
 
         autoload::run_state(&self.base()).bind_mut().register_kill();
 
-        autoload::events(&self.base())
-            .signals()
-            .enemy_died()
-            .emit(x, &id);
+        if let Some(data) = data {
+            autoload::events(&self.base())
+                .signals()
+                .enemy_died()
+                .emit(x, &data);
+        }
 
         enemy.queue_free();
     }

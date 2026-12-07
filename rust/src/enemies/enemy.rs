@@ -157,6 +157,10 @@ impl Enemy {
             .unwrap_or_default()
     }
 
+    pub fn get_data(&self) -> Option<Gd<EnemyData>> {
+        self.data.clone()
+    }
+
     #[func]
     pub fn get_contact_damage(&self) -> f32 {
         self.data

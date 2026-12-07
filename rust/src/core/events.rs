@@ -1,6 +1,8 @@
 use godot::classes::Node;
 use godot::prelude::*;
 
+use crate::data::enemy_data::EnemyData;
+
 /// Signal bus. No logic, no state: just the signals every other system talks through.
 #[derive(GodotClass)]
 #[class(init, base=Node)]
@@ -11,7 +13,7 @@ pub struct Events {
 #[godot_api]
 impl Events {
     #[signal]
-    pub fn enemy_died(x: f32, enemy_id: StringName);
+    pub fn enemy_died(x: f32, data: Gd<EnemyData>);
 
     #[signal]
     pub fn honey_collected(amount: i64);
