@@ -1,17 +1,27 @@
 [gd_scene format=3 uid="uid://bt7qhllssu0vv"]
 
 [ext_resource type="Texture2D" uid="uid://4vdg4mc1vm0m" path="res://scenes/characters/player/placeholder.tres" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://by4xkboum2wsq" path="res://scenes/characters/enemies/enemy.tscn" id="1_sugp2"]
+[ext_resource type="EnemyData" uid="uid://b1uy1wq7qdca8" path="res://data/enemies/gummy_bear.tres" id="2_jyhfs"]
 
 [node name="Main" type="Node" unique_id=1278734652]
 
-[node name="World" type="GameWorld" parent="." unique_id=916172541]
+[node name="World" type="GameWorld" parent="." unique_id=916172541 node_paths=PackedStringArray("manager")]
+manager = NodePath("Lane/EnemyManager")
 
 [node name="Lane" type="Node2D" parent="World" unique_id=1578168164]
 position = Vector2(0, 135)
 
 [node name="FloorLine" type="ColorRect" parent="World/Lane" unique_id=1158750758]
+z_index = -10
 offset_right = 1000.0
 offset_bottom = 32.0
+
+[node name="EnemyManager" type="EnemyManager" parent="World/Lane" unique_id=481165298 node_paths=PackedStringArray("player")]
+player = NodePath("../Player")
+enemy_scene = ExtResource("1_sugp2")
+enemy_data = ExtResource("2_jyhfs")
+position = Vector2(16, 16)
 
 [node name="Player" type="Player" parent="World/Lane" unique_id=184413885 node_paths=PackedStringArray("sprite")]
 sprite = NodePath("Sprite2D")

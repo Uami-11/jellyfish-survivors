@@ -45,6 +45,11 @@ impl RunState {
     }
 
     #[func]
+    pub fn register_kill(&mut self) {
+        self.kill_count += 1;
+    }
+
+    #[func]
     pub fn get_elapsed_time(&self) -> f64 {
         self.elapsed_time
     }

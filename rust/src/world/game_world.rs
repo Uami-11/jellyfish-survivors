@@ -1,22 +1,74 @@
-use godot::classes::Node2D;
+use godot::classes::object::ConnectFlags;
+use godot::classes::{Input, Node2D};
 use godot::prelude::*;
 
 use crate::core::autoload;
+use crate::enemies::enemy_manager::EnemyManager;
 
-/// Top-level gameplay glue. Later steps hang spawning, waves and win/lose logic off this.
+/// Top-level gameplay glue. Later steps hang waves and meta flow off this.
 #[derive(GodotClass)]
 #[class(init, base=Node2D)]
 pub struct GameWorld {
     base: Base<Node2D>,
+
+    /// Assign the EnemyManager node in the inspector.
+    #[export]
+    manager: OnEditor<Gd<EnemyManager>>,
+
+    #[init(val = false)]
+    game_over: bool,
 }
 
 #[godot_api]
 impl INode2D for GameWorld {
     fn ready(&mut self) {
         autoload::run_state(&self.base()).bind_mut().reset();
+
+        let events = autoload::events(&self.base());
+
+        // Temporary debug listener for the death path. Bound to this GameWorld so
+        // it is removed automatically when the scene reloads.
+        events
+            .signals()
+            .enemy_died()
+            .connect_other(self, Self::on_enemy_died);
+
+        // Deferred: player_died is emitted from inside EnemyManager::process,
+        // so binding the manager immediately here would panic.
+        events
+            .signals()
+            .player_died()
+            .builder()
+            .flags(ConnectFlags::DEFERRED)
+            .connect_other_mut(self, Self::on_player_died);
     }
 
     fn process(&mut self, delta: f64) {
+        if self.game_over {
+            if Input::singleton().is_action_just_pressed("restart_run") {
+                self.base().get_tree().reload_current_scene();
+            }
+            return;
+        }
+
         autoload::run_state(&self.base()).bind_mut().tick(delta);
+    }
+}
+
+impl GameWorld {
+    fn on_enemy_died(&mut self, x: f32, id: StringName) {
+        godot_print!("enemy_died: x={x:.1}, id={id}");
+    }
+
+    fn on_player_died(&mut self) {
+        if self.game_over {
+            return;
+        }
+        self.game_over = true;
+
+        let elapsed = autoload::run_state(&self.base()).bind().get_elapsed_time();
+
+        self.manager.bind_mut().set_spawning_enabled(false);
+        godot_print!("Player died after {elapsed:.2}s");
     }
 }
