@@ -117,7 +117,7 @@ grow_vertical = 0
 text = "00:00"
 horizontal_alignment = 2
 
-[node name="LevelUpScreen" type="LevelUpScreen" parent="UI" unique_id=679850049 node_paths=PackedStringArray("card1_button", "card2_button", "card3_button", "card1_title", "card2_title", "card3_title", "card1_description", "card2_description", "card3_description")]
+[node name="LevelUpScreen" type="LevelUpScreen" parent="UI" unique_id=679850049 node_paths=PackedStringArray("card1_button", "card2_button", "card3_button", "card1_title", "card2_title", "card3_title", "card1_description", "card2_description", "card3_description", "countdown_label")]
 card1_button = NodePath("Cards/Card1/Button")
 card2_button = NodePath("Cards/Card2/Button")
 card3_button = NodePath("Cards/Card3/Button")
@@ -127,6 +127,7 @@ card3_title = NodePath("Cards/Card3/Title")
 card1_description = NodePath("Cards/Card1/Description")
 card2_description = NodePath("Cards/Card2/Description")
 card3_description = NodePath("Cards/Card3/Description")
+countdown_label = NodePath("CountdownLabel")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -157,6 +158,23 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
 alignment = 1
+
+[node name="CountdownLabel" type="Label" parent="UI/LevelUpScreen" unique_id=2000000001]
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -30.0
+offset_right = 120.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Randomly selecting in 5..."
+horizontal_alignment = 1
+mouse_filter = 2
 
 [node name="Card1" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=789937423]
 custom_minimum_size = Vector2(120, 190)

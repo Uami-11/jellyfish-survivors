@@ -1,5 +1,6 @@
 use godot::classes::object::ConnectFlags;
 use godot::classes::{Button, Control, IControl, Input, Label, node::ProcessMode};
+use godot::global::randi_range;
 use godot::prelude::*;
 
 use crate::core::autoload;
@@ -28,10 +29,14 @@ pub struct LevelUpScreen {
     card2_description: OnEditor<Gd<Label>>,
     #[export]
     card3_description: OnEditor<Gd<Label>>,
+    #[export]
+    countdown_label: OnEditor<Gd<Label>>,
 
     choices: [StubUpgrade; 3],
     open: bool,
     lockout: f32,
+    auto_pick_timer: f32,
+    last_countdown_second: i32,
 }
 
 #[godot_api]
@@ -46,6 +51,10 @@ impl IControl for LevelUpScreen {
             .builder()
             .flags(ConnectFlags::DEFERRED)
             .connect_other_mut(self, Self::on_level_up_pending);
+        events
+            .signals()
+            .player_died()
+            .connect_other(self, Self::on_player_died);
 
         self.card1_button
             .signals()
@@ -65,10 +74,30 @@ impl IControl for LevelUpScreen {
         if !self.open {
             return;
         }
+
+        if !autoload::run_state(&self.base()).bind().is_running() {
+            self.close();
+            return;
+        }
+
         self.lockout = (self.lockout - delta as f32).max(0.0);
+        self.auto_pick_timer = (self.auto_pick_timer - delta as f32).max(0.0);
+
+        let countdown_second = self.auto_pick_timer.ceil() as i32;
+        if countdown_second != self.last_countdown_second {
+            self.last_countdown_second = countdown_second;
+            self.set_countdown(countdown_second);
+        }
+
+        if self.auto_pick_timer <= 0.0 && self.lockout <= 0.0 {
+            self.pick(randi_range(0, 2) as usize);
+            return;
+        }
+
         if self.lockout > 0.0 {
             return;
         }
+
         let input = Input::singleton();
         if input.is_action_just_pressed("pick_1") {
             self.pick(0);
@@ -87,13 +116,15 @@ impl LevelUpScreen {
         }
         self.open = true;
         self.base_mut().set_visible(true);
-        self.base().get_tree().set_pause(true);
         self.roll();
     }
 
     fn roll(&mut self) {
         self.choices = roll_stub_choices();
         self.lockout = 0.3;
+        self.auto_pick_timer = 5.0;
+        self.last_countdown_second = 5;
+        self.set_countdown(5);
         let labels = [
             (&mut self.card1_title, &mut self.card1_description),
             (&mut self.card2_title, &mut self.card2_description),
@@ -124,9 +155,26 @@ impl LevelUpScreen {
         if pending > 0 && running {
             self.roll();
         } else {
-            self.open = false;
-            self.base_mut().set_visible(false);
-            self.base().get_tree().set_pause(false);
+            self.close();
         }
+    }
+
+    fn on_player_died(&mut self) {
+        self.close();
+    }
+
+    fn close(&mut self) {
+        self.open = false;
+        self.base_mut().set_visible(false);
+        self.set_countdown(0);
+    }
+
+    fn set_countdown(&mut self, seconds: i32) {
+        let text = if seconds > 0 {
+            format!("Randomly selecting in {seconds}...")
+        } else {
+            String::new()
+        };
+        self.countdown_label.set_text(&text);
     }
 }
