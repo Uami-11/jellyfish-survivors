@@ -5,7 +5,8 @@ use crate::core::autoload;
 use crate::core::stub_upgrades::StubUpgrade;
 
 fn xp_curve(level: i32) -> i32 {
-    3 + 2 * (level - 1)
+    let level_offset = level - 1;
+    3 + 2 * level_offset + level_offset * level_offset
 }
 
 /// Per-run state. GameWorld owns the lifetime: reset() at run start, tick() every frame.
