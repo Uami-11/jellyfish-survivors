@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://4vdg4mc1vm0m" path="res://scenes/characters/player/placeholder.tres" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://by4xkboum2wsq" path="res://scenes/characters/enemies/enemy.tscn" id="1_sugp2"]
+[ext_resource type="PackedScene" uid="uid://cqvckriq1u58j" path="res://scenes/pickups/pickup.tscn" id="1_tbgi4"]
 [ext_resource type="EnemyData" uid="uid://b1uy1wq7qdca8" path="res://data/enemies/gummy_bear.tres" id="2_jyhfs"]
 [ext_resource type="WeaponData" uid="uid://bshdlrvipyf2" path="res://data/weapons/charging_cable_whip.tres" id="4_jyhfs"]
 
@@ -21,6 +22,10 @@ z_index = -10
 offset_top = -16.0
 offset_right = 1000.0
 offset_bottom = 16.0
+
+[node name="PickupManager" type="PickupManager" parent="World/Lane" unique_id=1510473836 node_paths=PackedStringArray("player")]
+player = NodePath("../Player")
+pickup_scene = ExtResource("1_tbgi4")
 
 [node name="EnemyManager" type="EnemyManager" parent="World/Lane" unique_id=481165298 node_paths=PackedStringArray("player")]
 player = NodePath("../Player")
@@ -49,3 +54,232 @@ lead_distance = 0.0
 player = NodePath("../Lane/Player")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1504793360]
+
+[node name="Hud" type="Hud" parent="UI" unique_id=155687812 node_paths=PackedStringArray("bar", "level_label", "gold_label", "timer_label")]
+bar = NodePath("XPBar")
+level_label = NodePath("Level Label")
+gold_label = NodePath("Gold Label")
+timer_label = NodePath("Timer Label")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="XPBar" type="ProgressBar" parent="UI/Hud" unique_id=1086487193]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = -52.0
+offset_bottom = 12.0
+grow_horizontal = 2
+show_percentage = false
+
+[node name="Level Label" type="Label" parent="UI/Hud" unique_id=583535329]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = 1.0
+offset_right = -8.0
+offset_bottom = 18.0
+text = "LV 1"
+horizontal_alignment = 1
+
+[node name="Gold Label" type="Label" parent="UI/Hud" unique_id=1539803778]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -22.0
+offset_right = 70.0
+offset_bottom = -4.0
+grow_vertical = 0
+text = "$ 0"
+
+[node name="Timer Label" type="Label" parent="UI/Hud" unique_id=447383675]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -52.0
+offset_top = -22.0
+offset_right = -8.0
+offset_bottom = -4.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "00:00"
+horizontal_alignment = 2
+
+[node name="LevelUpScreen" type="LevelUpScreen" parent="UI" unique_id=679850049 node_paths=PackedStringArray("card1_button", "card2_button", "card3_button", "card1_title", "card2_title", "card3_title", "card1_description", "card2_description", "card3_description", "countdown_label")]
+card1_button = NodePath("Cards/Card1/Button")
+card2_button = NodePath("Cards/Card2/Button")
+card3_button = NodePath("Cards/Card3/Button")
+card1_title = NodePath("Cards/Card1/Title")
+card2_title = NodePath("Cards/Card2/Title")
+card3_title = NodePath("Cards/Card3/Title")
+card1_description = NodePath("Cards/Card1/Description")
+card2_description = NodePath("Cards/Card2/Description")
+card3_description = NodePath("Cards/Card3/Description")
+countdown_label = NodePath("CountdownLabel")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="UI/LevelUpScreen" unique_id=1623445184]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.3137255)
+
+[node name="Cards" type="HBoxContainer" parent="UI/LevelUpScreen" unique_id=1413942963]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -188.0
+offset_top = -95.0
+offset_right = 188.0
+offset_bottom = 95.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CountdownLabel" type="Label" parent="UI/LevelUpScreen" unique_id=2000000001]
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -30.0
+offset_right = 120.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Randomly selecting in 5..."
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Card1" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=789937423]
+custom_minimum_size = Vector2(120, 190)
+layout_mode = 2
+
+[node name="Button" type="Button" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1977608792]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+
+[node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1647553915]
+layout_mode = 0
+custom_minimum_size = Vector2(100, 28)
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 110.0
+offset_bottom = 42.0
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1629245821]
+layout_mode = 0
+custom_minimum_size = Vector2(100, 120)
+offset_left = 10.0
+offset_top = 50.0
+offset_right = 110.0
+offset_bottom = 180.0
+mouse_filter = 2
+autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Card2" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=2015933292]
+custom_minimum_size = Vector2(120, 190)
+layout_mode = 2
+
+[node name="Button" type="Button" parent="UI/LevelUpScreen/Cards/Card2" unique_id=394124919]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+
+[node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=1243184120]
+layout_mode = 0
+custom_minimum_size = Vector2(100, 28)
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 110.0
+offset_bottom = 42.0
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=1561143168]
+layout_mode = 0
+custom_minimum_size = Vector2(100, 120)
+offset_left = 10.0
+offset_top = 50.0
+offset_right = 110.0
+offset_bottom = 180.0
+mouse_filter = 2
+autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Card3" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=1840439932]
+custom_minimum_size = Vector2(120, 190)
+layout_mode = 2
+
+[node name="Button" type="Button" parent="UI/LevelUpScreen/Cards/Card3" unique_id=1393006158]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+
+[node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=1311923152]
+layout_mode = 0
+custom_minimum_size = Vector2(100, 28)
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 110.0
+offset_bottom = 42.0
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=431040842]
+layout_mode = 0
+custom_minimum_size = Vector2(100, 120)
+offset_left = 10.0
+offset_top = 50.0
+offset_right = 110.0
+offset_bottom = 180.0
+mouse_filter = 2
+autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1

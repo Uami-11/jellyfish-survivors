@@ -1,7 +1,6 @@
 [gd_resource type="EnemyData" format=3 uid="uid://b1uy1wq7qdca8"]
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_o61a5"]
-size = Vector2(32, 32)
+[ext_resource type="Texture2D" uid="uid://biua53say6l7n" path="res://assets/sprites/placeholder_bear/bear.png" id="1_wwpcj"]
 
 [resource]
 id = &"gummy_bear"
@@ -10,5 +9,5 @@ max_hp = 20.0
 speed = 35.0
 contact_damage = 10.0
 half_width = 16.0
-honey_value = 1
-texture = SubResource("PlaceholderTexture2D_o61a5")
+honey_value = 10
+texture = ExtResource("1_wwpcj")

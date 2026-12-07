@@ -3,6 +3,7 @@ use godot::prelude::*;
 mod core;
 mod data;
 mod enemies;
+mod ui;
 mod weapons;
 mod world;
 

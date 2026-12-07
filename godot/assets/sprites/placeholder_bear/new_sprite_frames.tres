@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://d215fjupaogai"]
+
+[ext_resource type="Texture2D" uid="uid://bq5nqingp71ja" path="res://assets/sprites/placeholder_bear/cute big bear.png" id="1_x3be4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gmeuc"]
+atlas = ExtResource("1_x3be4")
+region = Rect2(0, 0, 80, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u7wt2"]
+atlas = ExtResource("1_x3be4")
+region = Rect2(80, 0, 80, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20sfw"]
+atlas = ExtResource("1_x3be4")
+region = Rect2(160, 0, 80, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7tird"]
+atlas = ExtResource("1_x3be4")
+region = Rect2(240, 0, 80, 48)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gmeuc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u7wt2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_20sfw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7tird")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
