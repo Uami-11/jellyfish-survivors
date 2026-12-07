@@ -68,32 +68,38 @@ grow_vertical = 2
 
 [node name="XPBar" type="ProgressBar" parent="UI/Hud" unique_id=1086487193]
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -2.0
-offset_right = 2.0
-offset_bottom = 27.0
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = -52.0
+offset_bottom = 12.0
 grow_horizontal = 2
+show_percentage = false
 
 [node name="Level Label" type="Label" parent="UI/Hud" unique_id=583535329]
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -20.0
-offset_right = 20.0
-offset_bottom = 23.0
-grow_horizontal = 2
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = 1.0
+offset_right = -8.0
+offset_bottom = 18.0
+text = "LV 1"
+horizontal_alignment = 1
 
 [node name="Gold Label" type="Label" parent="UI/Hud" unique_id=1539803778]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -23.0
-offset_right = 40.0
+offset_left = 8.0
+offset_top = -22.0
+offset_right = 70.0
+offset_bottom = -4.0
 grow_vertical = 0
+text = "$ 0"
 
 [node name="Timer Label" type="Label" parent="UI/Hud" unique_id=447383675]
 layout_mode = 1
@@ -102,10 +108,14 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -40.0
-offset_top = -23.0
+offset_left = -52.0
+offset_top = -22.0
+offset_right = -8.0
+offset_bottom = -4.0
 grow_horizontal = 0
 grow_vertical = 0
+text = "00:00"
+horizontal_alignment = 2
 
 [node name="LevelUpScreen" type="LevelUpScreen" parent="UI" unique_id=679850049 node_paths=PackedStringArray("card1_button", "card2_button", "card3_button", "card1_title", "card2_title", "card3_title", "card1_description", "card2_description", "card3_description")]
 card1_button = NodePath("Cards/Card1/Button")
@@ -117,8 +127,11 @@ card3_title = NodePath("Cards/Card3/Title")
 card1_description = NodePath("Cards/Card1/Description")
 card2_description = NodePath("Cards/Card2/Description")
 card3_description = NodePath("Cards/Card3/Description")
-offset_right = 40.0
-offset_bottom = 40.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Dim" type="ColorRect" parent="UI/LevelUpScreen" unique_id=1623445184]
 layout_mode = 1
@@ -130,64 +143,119 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.3137255)
 
 [node name="Cards" type="HBoxContainer" parent="UI/LevelUpScreen" unique_id=1413942963]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -176.0
+offset_top = -55.0
+offset_right = 176.0
+offset_bottom = 55.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Card1" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=789937423]
-custom_minimum_size = Vector2(120, 90)
+custom_minimum_size = Vector2(112, 95)
 layout_mode = 2
 
 [node name="Button" type="Button" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1977608792]
-layout_mode = 0
-offset_right = 8.0
-offset_bottom = 8.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
 
 [node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1647553915]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 106.0
+offset_bottom = 28.0
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1629245821]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = 6.0
+offset_top = 32.0
+offset_right = 106.0
+offset_bottom = 88.0
+mouse_filter = 2
+autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Card2" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=2015933292]
-custom_minimum_size = Vector2(120, 90)
+custom_minimum_size = Vector2(112, 95)
 layout_mode = 2
 
 [node name="Button" type="Button" parent="UI/LevelUpScreen/Cards/Card2" unique_id=394124919]
-layout_mode = 0
-offset_right = 8.0
-offset_bottom = 8.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
 
 [node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=1243184120]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 106.0
+offset_bottom = 28.0
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=1561143168]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = 6.0
+offset_top = 32.0
+offset_right = 106.0
+offset_bottom = 88.0
+mouse_filter = 2
+autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Card3" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=1840439932]
-custom_minimum_size = Vector2(120, 90)
+custom_minimum_size = Vector2(112, 95)
 layout_mode = 2
 
 [node name="Button" type="Button" parent="UI/LevelUpScreen/Cards/Card3" unique_id=1393006158]
-layout_mode = 0
-offset_right = 8.0
-offset_bottom = 8.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
 
 [node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=1311923152]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 106.0
+offset_bottom = 28.0
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=431040842]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
+offset_left = 6.0
+offset_top = 32.0
+offset_right = 106.0
+offset_bottom = 88.0
+mouse_filter = 2
+autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
