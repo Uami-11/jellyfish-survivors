@@ -72,7 +72,6 @@ impl GameWorld {
 
         let elapsed = autoload::run_state(&self.base()).bind().get_elapsed_time();
 
-        self.manager.bind_mut().set_spawning_enabled(false);
         godot_print!("Player died after {elapsed:.2}s");
     }
 }

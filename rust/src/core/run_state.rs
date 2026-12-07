@@ -1,13 +1,9 @@
 use godot::prelude::*;
 
+use super::curves;
 use super::stats::Stats;
 use crate::core::autoload;
 use crate::core::stub_upgrades::StubUpgrade;
-
-fn xp_curve(level: i32) -> i32 {
-    let level_offset = level - 1;
-    3 + 2 * level_offset + level_offset * level_offset
-}
 
 /// Per-run state. GameWorld owns the lifetime: reset() at run start, tick() every frame.
 #[derive(GodotClass)]
@@ -46,7 +42,7 @@ impl RunState {
         self.elapsed_time = 0.0;
         self.level = 1;
         self.current_xp = 0;
-        self.xp_to_next = xp_curve(1);
+        self.xp_to_next = curves::xp_cost(1);
         self.honey_total = 0;
         self.gold_run = 0;
         self.pending_level_ups = 0;
@@ -68,6 +64,10 @@ impl RunState {
     #[func]
     pub fn get_elapsed_time(&self) -> f64 {
         self.elapsed_time
+    }
+
+    pub fn elapsed_minutes(&self) -> f64 {
+        self.elapsed_time / 60.0
     }
 
     #[func]
@@ -130,7 +130,7 @@ impl RunState {
             self.current_xp -= self.xp_to_next;
             self.level += 1;
             self.pending_level_ups += 1;
-            self.xp_to_next = xp_curve(self.level);
+            self.xp_to_next = curves::xp_cost(self.level);
             autoload::events(&self.base())
                 .signals()
                 .level_up_pending()

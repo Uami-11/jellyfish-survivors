@@ -28,6 +28,9 @@ pub struct Enemy {
     #[init(val = 0.0)]
     hp: f32,
 
+    #[init(val = 0.0)]
+    scaled_contact_damage: f32,
+
     /// Float x is the source of truth; the node position is only a rounded view.
     #[init(val = 0.0)]
     x: f32,
@@ -59,10 +62,18 @@ pub struct Enemy {
 #[godot_api]
 impl Enemy {
     #[func]
-    pub fn setup(&mut self, data: Gd<EnemyData>, x: f32, y_offset: f32) {
+    pub fn setup(
+        &mut self,
+        data: Gd<EnemyData>,
+        x: f32,
+        y_offset: f32,
+        hp_multiplier: f32,
+        damage_multiplier: f32,
+    ) {
         {
             let data = data.bind();
-            self.hp = data.max_hp;
+            self.hp = data.max_hp * hp_multiplier.max(0.0);
+            self.scaled_contact_damage = data.contact_damage * damage_multiplier.max(0.0);
 
             if let Some(texture) = data.texture.as_ref() {
                 self.sprite.set_texture(texture);
@@ -163,9 +174,7 @@ impl Enemy {
 
     #[func]
     pub fn get_contact_damage(&self) -> f32 {
-        self.data
-            .as_ref()
-            .map_or(0.0, |data| data.bind().contact_damage)
+        self.scaled_contact_damage
     }
 
     #[func]
