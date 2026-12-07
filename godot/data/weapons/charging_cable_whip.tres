@@ -1,0 +1,5 @@
+[gd_resource type="WeaponData" format=3 uid="uid://bshdlrvipyf2"]
+
+[resource]
+id = &"chargin_cable_whip"
+display_name = "Charging Cable Whip"

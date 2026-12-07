@@ -3,6 +3,10 @@
 [ext_resource type="Texture2D" uid="uid://4vdg4mc1vm0m" path="res://scenes/characters/player/placeholder.tres" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://by4xkboum2wsq" path="res://scenes/characters/enemies/enemy.tscn" id="1_sugp2"]
 [ext_resource type="EnemyData" uid="uid://b1uy1wq7qdca8" path="res://data/enemies/gummy_bear.tres" id="2_jyhfs"]
+[ext_resource type="WeaponData" uid="uid://bshdlrvipyf2" path="res://data/weapons/charging_cable_whip.tres" id="4_jyhfs"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_tbgi4"]
+size = Vector2(56, 6)
 
 [node name="Main" type="Node" unique_id=1278734652]
 
@@ -14,21 +18,31 @@ position = Vector2(0, 135)
 
 [node name="FloorLine" type="ColorRect" parent="World/Lane" unique_id=1158750758]
 z_index = -10
+offset_top = -16.0
 offset_right = 1000.0
-offset_bottom = 32.0
+offset_bottom = 16.0
 
 [node name="EnemyManager" type="EnemyManager" parent="World/Lane" unique_id=481165298 node_paths=PackedStringArray("player")]
 player = NodePath("../Player")
 enemy_scene = ExtResource("1_sugp2")
 enemy_data = ExtResource("2_jyhfs")
-position = Vector2(16, 16)
 
-[node name="Player" type="Player" parent="World/Lane" unique_id=184413885 node_paths=PackedStringArray("sprite")]
+[node name="Player" type="Player" parent="World/Lane" unique_id=261760110 node_paths=PackedStringArray("sprite")]
 sprite = NodePath("Sprite2D")
 
-[node name="Sprite2D" type="Sprite2D" parent="World/Lane/Player" unique_id=189962908]
-position = Vector2(16, 16)
+[node name="Sprite2D" type="Sprite2D" parent="World/Lane/Player" unique_id=533388957]
 texture = ExtResource("1_o5qli")
+
+[node name="Weapons" type="Node2D" parent="World/Lane/Player" unique_id=545574515]
+position = Vector2(16, 16)
+
+[node name="Weapon" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=132083995 node_paths=PackedStringArray("player", "slash_visual")]
+data = ExtResource("4_jyhfs")
+player = NodePath("../..")
+slash_visual = NodePath("Slash Visual")
+
+[node name="Slash Visual" type="Sprite2D" parent="World/Lane/Player/Weapons/Weapon" unique_id=1717097216]
+texture = SubResource("PlaceholderTexture2D_tbgi4")
 
 [node name="Camera2D" type="FollowCamera" parent="World" unique_id=2020465221 node_paths=PackedStringArray("player")]
 lead_distance = 0.0

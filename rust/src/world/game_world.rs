@@ -57,7 +57,8 @@ impl INode2D for GameWorld {
 
 impl GameWorld {
     fn on_enemy_died(&mut self, x: f32, id: StringName) {
-        godot_print!("enemy_died: x={x:.1}, id={id}");
+        let kills = autoload::run_state(&self.base()).bind().get_kill_count();
+        godot_print!("enemy_died: x={x:.1}, id={id}, kills={kills}");
     }
 
     fn on_player_died(&mut self) {

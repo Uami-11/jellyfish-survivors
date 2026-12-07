@@ -1,4 +1,4 @@
-use godot::classes::{Input, Node2D, PackedScene};
+use godot::classes::{Node2D, PackedScene};
 use godot::global::{randf, randf_range};
 use godot::prelude::*;
 
@@ -7,8 +7,11 @@ use crate::data::enemy_data::EnemyData;
 use crate::enemies::enemy::Enemy;
 use crate::world::player::Player;
 
+/// Group that lets weapons find the manager without a hard-wired path.
+pub const ENEMY_MANAGER_GROUP: &str = "enemy_manager";
+
 /// TEMPORARY spawner values, replaced by SpawnDirector in step 5.
-const TEMPORARY_SPAWN_INTERVAL: f64 = 0.7;
+const TEMPORARY_SPAWN_INTERVAL: f64 = 0.5;
 const TEMPORARY_SPAWN_DISTANCE: f32 = 280.0;
 
 /// Owns the active enemies. All creation and removal goes through `spawn` and
@@ -83,6 +86,53 @@ impl EnemyManager {
         self.despawn(&mut enemy);
     }
 
+    /// Damage every enemy whose body overlaps `[x1, x2]` and return how many
+    /// were hit. Dead enemies are collected first, then removed through `kill`.
+    #[func]
+    pub fn damage_in_range(
+        &mut self,
+        x1: f32,
+        x2: f32,
+        damage: f32,
+        knockback_dir: f32,
+        knockback_amount: f32,
+    ) -> i32 {
+        let (lo, hi) = if x1 <= x2 { (x1, x2) } else { (x2, x1) };
+
+        let mut hits = 0;
+        let mut dead: Vec<Gd<Enemy>> = Vec::new();
+
+        for enemy in self.enemies.iter_mut() {
+            let (x, half_width, is_dead) = {
+                let enemy = enemy.bind();
+                (enemy.get_x(), enemy.get_half_width(), enemy.is_dead())
+            };
+
+            // Use the full body extent so an edge inside the swing still counts.
+            if is_dead || x + half_width < lo || x - half_width > hi {
+                continue;
+            }
+
+            hits += 1;
+
+            let killed = {
+                let mut enemy = enemy.bind_mut();
+                enemy.apply_knockback(knockback_dir, knockback_amount);
+                enemy.take_damage(damage)
+            };
+
+            if killed {
+                dead.push(enemy.clone());
+            }
+        }
+
+        for enemy in dead {
+            self.kill(enemy);
+        }
+
+        hits
+    }
+
     #[func]
     pub fn get_active_count(&self) -> i32 {
         self.enemies.len() as i32
@@ -99,11 +149,11 @@ impl EnemyManager {
 
 #[godot_api]
 impl INode2D for EnemyManager {
-    fn process(&mut self, delta: f64) {
-        if Input::singleton().is_action_just_pressed("debug_kill") {
-            self.debug_kill_nearest();
-        }
+    fn ready(&mut self) {
+        self.base_mut().add_to_group(ENEMY_MANAGER_GROUP);
+    }
 
+    fn process(&mut self, delta: f64) {
         // Read player values once, then drop the borrow before touching anything
         // that could want to bind the player mutably.
         let (player_x, player_facing, player_half_width) = {
@@ -174,24 +224,5 @@ impl EnemyManager {
             .emit(x, &id);
 
         enemy.queue_free();
-    }
-
-    fn debug_kill_nearest(&mut self) {
-        let player_x = self.player.bind().get_x();
-
-        let mut nearest: Option<(f32, Gd<Enemy>)> = None;
-        for enemy in self.enemies.iter() {
-            let distance = (enemy.bind().get_x() - player_x).abs();
-            if nearest
-                .as_ref()
-                .map_or(true, |(best_distance, _)| distance < *best_distance)
-            {
-                nearest = Some((distance, enemy.clone()));
-            }
-        }
-
-        if let Some((_, enemy)) = nearest {
-            self.kill(enemy);
-        }
     }
 }
