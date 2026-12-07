@@ -5,6 +5,7 @@ size = Vector2(32, 32)
 
 [node name="Enemy" type="Enemy" unique_id=777957001 node_paths=PackedStringArray("sprite")]
 sprite = NodePath("Sprite2D")
+position = Vector2(16, 16)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1320344152]
 texture = SubResource("PlaceholderTexture2D_gj13c")

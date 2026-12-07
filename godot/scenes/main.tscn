@@ -13,6 +13,7 @@ manager = NodePath("Lane/EnemyManager")
 position = Vector2(0, 135)
 
 [node name="FloorLine" type="ColorRect" parent="World/Lane" unique_id=1158750758]
+z_index = -10
 offset_right = 1000.0
 offset_bottom = 32.0
 
@@ -20,6 +21,7 @@ offset_bottom = 32.0
 player = NodePath("../Player")
 enemy_scene = ExtResource("1_sugp2")
 enemy_data = ExtResource("2_jyhfs")
+position = Vector2(16, 16)
 
 [node name="Player" type="Player" parent="World/Lane" unique_id=184413885 node_paths=PackedStringArray("sprite")]
 sprite = NodePath("Sprite2D")
