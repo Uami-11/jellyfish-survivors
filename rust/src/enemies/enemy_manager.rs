@@ -1,5 +1,5 @@
 use godot::classes::{Node2D, PackedScene};
-use godot::global::{randf, randf_range};
+use godot::global::randf_range;
 use godot::prelude::*;
 
 use crate::core::autoload;
@@ -9,10 +9,6 @@ use crate::world::player::Player;
 
 /// Group that lets weapons find the manager without a hard-wired path.
 pub const ENEMY_MANAGER_GROUP: &str = "enemy_manager";
-
-/// TEMPORARY spawner values, replaced by SpawnDirector in step 5.
-const TEMPORARY_SPAWN_INTERVAL: f64 = 0.5;
-const TEMPORARY_SPAWN_DISTANCE: f32 = 280.0;
 
 /// Owns the active enemies. All creation and removal goes through `spawn` and
 /// `despawn` so a pool can replace instantiate/free later without touching the
@@ -30,45 +26,48 @@ pub struct EnemyManager {
     #[export]
     enemy_scene: OnEditor<Gd<PackedScene>>,
 
+    /// Legacy editor slot retained for scene compatibility. SpawnDirector owns
+    /// roster selection now; this field is no longer read by the manager.
     #[export]
     enemy_data: OnEditor<Gd<EnemyData>>,
 
-    /// TEMPORARY until SpawnDirector (step 5).
     #[export]
-    #[init(val = TEMPORARY_SPAWN_INTERVAL)]
-    spawn_interval: f64,
-
-    /// TEMPORARY until SpawnDirector (step 5).
-    #[export]
-    #[init(val = TEMPORARY_SPAWN_DISTANCE)]
-    spawn_distance: f32,
-
-    #[init(val = true)]
-    spawning_enabled: bool,
-
-    #[init(val = 0.0)]
-    spawn_accumulator: f64,
+    #[init(val = 200)]
+    pub max_enemies: i32,
 }
 
 #[godot_api]
 impl EnemyManager {
     #[func]
-    pub fn spawn(&mut self, data: Gd<EnemyData>, x: f32) {
+    pub fn spawn(
+        &mut self,
+        data: Gd<EnemyData>,
+        x: f32,
+        hp_multiplier: f32,
+        damage_multiplier: f32,
+    ) -> bool {
+        if self.enemies.len() as i32 >= self.max_enemies.max(0) {
+            return false;
+        }
+
         let Some(node) = self.enemy_scene.instantiate() else {
             godot_error!("EnemyManager: could not instantiate the enemy scene");
-            return;
+            return false;
         };
 
         let Ok(mut enemy) = node.try_cast::<Enemy>() else {
             godot_error!("EnemyManager: enemy scene root must be an Enemy node");
-            return;
+            return false;
         };
 
         let y_offset = randf_range(0.0, 3.0) as f32;
-        enemy.bind_mut().setup(data, x, y_offset);
+        enemy
+            .bind_mut()
+            .setup(data, x, y_offset, hp_multiplier, damage_multiplier);
 
         self.base_mut().add_child(&enemy);
         self.enemies.push(enemy);
+        true
     }
 
     #[func]
@@ -139,11 +138,17 @@ impl EnemyManager {
     }
 
     #[func]
-    pub fn set_spawning_enabled(&mut self, enabled: bool) {
-        self.spawning_enabled = enabled;
-        if !enabled {
-            self.spawn_accumulator = 0.0;
+    pub fn get_side_counts(&self, player_x: f32) -> Vector2i {
+        let mut left = 0;
+        let mut right = 0;
+        for enemy in &self.enemies {
+            if enemy.bind().get_x() < player_x {
+                left += 1;
+            } else {
+                right += 1;
+            }
         }
+        Vector2i::new(left, right)
     }
 }
 
@@ -182,6 +187,20 @@ impl INode2D for EnemyManager {
             }
         }
 
+        // Remove enemies stranded far from the player without rewarding them.
+        let far_enemies: Vec<Gd<Enemy>> = self
+            .enemies
+            .iter()
+            .filter(|enemy| {
+                !enemy.bind().is_dead() && (enemy.bind().get_x() - player_x).abs() > 800.0
+            })
+            .cloned()
+            .collect();
+
+        for enemy in far_enemies {
+            self.despawn_silent(enemy);
+        }
+
         // Remove after the tick/contact loops, never inside them.
         let dead_enemies: Vec<Gd<Enemy>> = self
             .enemies
@@ -192,19 +211,6 @@ impl INode2D for EnemyManager {
 
         for enemy in dead_enemies {
             self.kill(enemy);
-        }
-
-        if self.spawning_enabled && !self.player.bind().is_dead() && self.spawn_interval > 0.0 {
-            self.spawn_accumulator += delta;
-
-            while self.spawn_accumulator >= self.spawn_interval {
-                self.spawn_accumulator -= self.spawn_interval;
-
-                let data = (*self.enemy_data).clone();
-                let side = if randf() < 0.5 { -1.0 } else { 1.0 };
-                let x = player_x + side * self.spawn_distance;
-                self.spawn(data, x);
-            }
         }
     }
 }
@@ -225,6 +231,20 @@ impl EnemyManager {
                 .emit(x, &data);
         }
 
+        enemy.queue_free();
+    }
+
+    fn despawn_silent(&mut self, enemy: Gd<Enemy>) {
+        let target = enemy.instance_id();
+        let Some(index) = self
+            .enemies
+            .iter()
+            .position(|active| active.instance_id() == target)
+        else {
+            return;
+        };
+
+        let mut enemy = self.enemies.remove(index);
         enemy.queue_free();
     }
 }

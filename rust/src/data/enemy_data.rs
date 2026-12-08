@@ -40,6 +40,18 @@ pub struct EnemyData {
     #[export]
     pub honey_value: i32,
 
+    #[export]
+    #[init(val = 1.0)]
+    pub threat_cost: f32,
+
+    #[export]
+    #[init(val = 1.0)]
+    pub spawn_weight: f32,
+
+    #[export]
+    #[init(val = 0.0)]
+    pub unlock_time: f64,
+
     /// Placeholder until real art exists; applied to the enemy sprite if set.
     #[export]
     pub texture: Option<Gd<Texture2D>>,

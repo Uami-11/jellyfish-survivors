@@ -32,7 +32,7 @@ pub struct WeaponData {
     pub archetype: WeaponArchetype,
 
     #[export]
-    #[init(val = 20.0)]
+    #[init(val = 25.0)]
     pub base_damage: f32,
 
     /// Seconds between attacks at level 1.

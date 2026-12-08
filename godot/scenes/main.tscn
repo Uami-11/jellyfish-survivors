@@ -14,6 +14,11 @@ size = Vector2(56, 6)
 [node name="World" type="GameWorld" parent="." unique_id=916172541 node_paths=PackedStringArray("manager")]
 manager = NodePath("Lane/EnemyManager")
 
+[node name="SpawnDirector" type="SpawnDirector" parent="World" unique_id=345362561 node_paths=PackedStringArray("manager", "player")]
+manager = NodePath("../Lane/EnemyManager")
+player = NodePath("../Lane/Player")
+roster = Array[EnemyData]([ExtResource("2_jyhfs")])
+
 [node name="Lane" type="Node2D" parent="World" unique_id=1578168164]
 position = Vector2(0, 135)
 
@@ -86,6 +91,7 @@ offset_left = -44.0
 offset_top = 1.0
 offset_right = -8.0
 offset_bottom = 18.0
+grow_horizontal = 0
 text = "LV 1"
 horizontal_alignment = 1
 
@@ -159,23 +165,6 @@ grow_vertical = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="CountdownLabel" type="Label" parent="UI/LevelUpScreen" unique_id=2000000001]
-layout_mode = 1
-anchors_preset = 12
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -120.0
-offset_top = -30.0
-offset_right = 120.0
-offset_bottom = -10.0
-grow_horizontal = 2
-grow_vertical = 0
-text = "Randomly selecting in 5..."
-horizontal_alignment = 1
-mouse_filter = 2
-
 [node name="Card1" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=789937423]
 custom_minimum_size = Vector2(120, 190)
 layout_mode = 2
@@ -190,27 +179,25 @@ grow_vertical = 2
 mouse_default_cursor_shape = 2
 
 [node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1647553915]
-layout_mode = 0
 custom_minimum_size = Vector2(100, 28)
+layout_mode = 0
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 110.0
 offset_bottom = 42.0
-mouse_filter = 2
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1629245821]
-layout_mode = 0
 custom_minimum_size = Vector2(100, 120)
+layout_mode = 0
 offset_left = 10.0
 offset_top = 50.0
 offset_right = 110.0
 offset_bottom = 180.0
-mouse_filter = 2
-autowrap_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="Card2" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=2015933292]
 custom_minimum_size = Vector2(120, 190)
@@ -226,27 +213,25 @@ grow_vertical = 2
 mouse_default_cursor_shape = 2
 
 [node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=1243184120]
-layout_mode = 0
 custom_minimum_size = Vector2(100, 28)
+layout_mode = 0
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 110.0
 offset_bottom = 42.0
-mouse_filter = 2
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=1561143168]
-layout_mode = 0
 custom_minimum_size = Vector2(100, 120)
+layout_mode = 0
 offset_left = 10.0
 offset_top = 50.0
 offset_right = 110.0
 offset_bottom = 180.0
-mouse_filter = 2
-autowrap_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="Card3" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=1840439932]
 custom_minimum_size = Vector2(120, 190)
@@ -262,24 +247,38 @@ grow_vertical = 2
 mouse_default_cursor_shape = 2
 
 [node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=1311923152]
-layout_mode = 0
 custom_minimum_size = Vector2(100, 28)
+layout_mode = 0
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 110.0
 offset_bottom = 42.0
-mouse_filter = 2
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=431040842]
-layout_mode = 0
 custom_minimum_size = Vector2(100, 120)
+layout_mode = 0
 offset_left = 10.0
 offset_top = 50.0
 offset_right = 110.0
 offset_bottom = 180.0
-mouse_filter = 2
-autowrap_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CountdownLabel" type="Label" parent="UI/LevelUpScreen" unique_id=2000000001]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -30.0
+offset_right = 120.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Randomly selecting in 5..."
+horizontal_alignment = 1
