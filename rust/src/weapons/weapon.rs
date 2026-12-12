@@ -682,6 +682,9 @@ impl Weapon {
             position,
             flip_h,
         );
+        if spec.archetype == WeaponArchetype::Pulse {
+            effect.set_z_index(-1);
+        }
 
         match parent {
             Some(mut layer) => layer.add_child(&effect),

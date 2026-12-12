@@ -1,3 +1,4 @@
+use godot::classes::object::ConnectFlags;
 use godot::classes::{
     AnimatedSprite2D, Area2D, CollisionShape2D, IArea2D, Input, RectangleShape2D,
 };
@@ -41,6 +42,10 @@ pub struct Player {
 
     #[init(val = false)]
     dead: bool,
+
+    /// The next player level that grants the periodic healing bonus.
+    #[init(val = 5)]
+    next_level_heal: i32,
 
     #[export]
     sprite: OnEditor<Gd<AnimatedSprite2D>>,
@@ -144,6 +149,18 @@ impl IArea2D for Player {
                     player.bind_mut().on_loadout_changed();
                 }
             });
+
+        let instance_id = self.base().instance_id();
+        autoload::events(&self.base())
+            .signals()
+            .level_up_pending()
+            .builder()
+            .flags(ConnectFlags::DEFERRED)
+            .connect(move || {
+                if let Ok(mut player) = Gd::<Player>::try_from_instance_id(instance_id) {
+                    player.bind_mut().on_level_up_pending();
+                }
+            });
     }
 
     fn draw(&mut self) {
@@ -197,6 +214,30 @@ impl IArea2D for Player {
 }
 
 impl Player {
+    fn on_level_up_pending(&mut self) {
+        let level = autoload::run_state(&self.base()).bind().get_level();
+        while level >= self.next_level_heal {
+            self.heal_current_hp_fraction(0.5);
+            self.next_level_heal += 5;
+        }
+    }
+
+    fn heal_current_hp_fraction(&mut self, fraction: f32) {
+        if self.dead || self.current_hp <= 0.0 {
+            return;
+        }
+
+        self.current_hp =
+            (self.current_hp + self.current_hp * fraction.max(0.0)).min(self.effective_max_hp);
+        self.iframes = 0.0;
+        self.sprite.set_modulate(Color::WHITE);
+        self.base_mut().queue_redraw();
+        autoload::events(&self.base())
+            .signals()
+            .player_hurt()
+            .emit(self.current_hp, self.effective_max_hp);
+    }
+
     fn update_hitbox_width(&mut self) {
         let Some(shape) = self.hitbox.get_shape() else {
             godot_error!("Player: hitbox has no shape; using half_width fallback");
