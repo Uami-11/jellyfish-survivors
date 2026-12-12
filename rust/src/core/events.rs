@@ -19,9 +19,6 @@ impl Events {
     pub fn honey_collected(amount: i64);
 
     #[signal]
-    pub fn gold_collected(amount: i64);
-
-    #[signal]
     pub fn level_up_pending();
 
     #[signal]

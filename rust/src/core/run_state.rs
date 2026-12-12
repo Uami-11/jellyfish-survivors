@@ -23,8 +23,6 @@ pub struct RunState {
     #[init(val = 0)]
     honey_total: i32,
     #[init(val = 0)]
-    gold_run: i32,
-    #[init(val = 0)]
     pending_level_ups: i32,
     #[init(val = 0)]
     kill_count: i32,
@@ -53,7 +51,6 @@ impl RunState {
         self.current_xp = 0;
         self.xp_to_next = curves::xp_cost(1);
         self.honey_total = 0;
-        self.gold_run = 0;
         self.pending_level_ups = 0;
         self.kill_count = 0;
         self.owned_weapons.clear();
@@ -100,11 +97,6 @@ impl RunState {
     #[func]
     pub fn get_honey_total(&self) -> i32 {
         self.honey_total
-    }
-
-    #[func]
-    pub fn get_gold_run(&self) -> i32 {
-        self.gold_run
     }
 
     #[func]
