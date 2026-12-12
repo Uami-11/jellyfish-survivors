@@ -1,0 +1,21 @@
+[gd_resource type="EnemyData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_bear/bear.png" id="1_mouse"]
+
+[resource]
+id = &"mouse"
+display_name = "Mouse"
+max_hp = 6.0
+speed = 75.0
+contact_damage = 4.0
+half_width = 7.0
+honey_value = 4
+threat_cost = 0.5
+spawn_weight = 3.0
+unlock_time = 15.0
+texture = ExtResource("1_mouse")
+y_jitter = 6.0
+pack_min = 3
+pack_max = 5
+tier = 0
+behavior = 0

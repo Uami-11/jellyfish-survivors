@@ -1,9 +1,7 @@
-[gd_resource type="PassiveData" format=3]
+[gd_resource type="PassiveData" format=3 uid="uid://bwl0eg6s75bca"]
 
 [resource]
 id = &"upsell"
-display_name = "Upsell"
+display_name = "Upgrade Damage"
 description = "+10% weapon damage"
-stat = 0
 per_level = 0.1
-weight = 40

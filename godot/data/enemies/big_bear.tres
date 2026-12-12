@@ -1,0 +1,21 @@
+[gd_resource type="EnemyData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_bear/cute big bear.png" id="1_big_bear"]
+
+[resource]
+id = &"big_bear"
+display_name = "Big Bear"
+max_hp = 120.0
+speed = 22.0
+contact_damage = 18.0
+half_width = 28.0
+honey_value = 60
+threat_cost = 8.0
+spawn_weight = 1.0
+unlock_time = 180.0
+texture = ExtResource("1_big_bear")
+knockback_resist = 0.7
+pack_min = 1
+pack_max = 1
+tier = 0
+behavior = 0

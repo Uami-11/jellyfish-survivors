@@ -1,9 +1,8 @@
-[gd_resource type="PassiveData" format=3]
+[gd_resource type="PassiveData" format=3 uid="uid://c7h4yjickbm1n"]
 
 [resource]
 id = &"fast_charge"
-display_name = "Fast Charge"
+display_name = "Weapon Cooldown"
 description = "Attack cooldowns are reduced by 10%"
 stat = 1
 per_level = 0.1
-weight = 40

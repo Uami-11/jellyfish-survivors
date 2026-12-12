@@ -1,9 +1,8 @@
-[gd_resource type="PassiveData" format=3]
+[gd_resource type="PassiveData" format=3 uid="uid://cesd1665aa64q"]
 
 [resource]
 id = &"loyalty_program"
-display_name = "Loyalty Program"
-description = "+10% honey XP gain"
+display_name = "Increase XP"
+description = "+10% XP gain"
 stat = 6
 per_level = 0.1
-weight = 40
