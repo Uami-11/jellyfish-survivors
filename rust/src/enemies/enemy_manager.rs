@@ -1,5 +1,5 @@
 use godot::classes::{Node2D, PackedScene};
-use godot::global::randf_range;
+use godot::global::{randf_range, randi_range};
 use godot::prelude::*;
 
 use crate::core::autoload;
@@ -9,6 +9,24 @@ use crate::world::player::Player;
 
 /// Group that lets weapons find the manager without a hard-wired path.
 pub const ENEMY_MANAGER_GROUP: &str = "enemy_manager";
+
+/// Direction a hit pushes an enemy. `AwayFrom` is used by centre-based
+/// explosions so enemies on either side scatter outward.
+#[derive(Clone, Copy, Debug)]
+pub enum KnockbackMode {
+    Direction(f32),
+    AwayFrom(f32),
+}
+
+fn knockback_direction(mode: KnockbackMode, enemy_x: f32) -> f32 {
+    match mode {
+        KnockbackMode::Direction(dir) => dir,
+        KnockbackMode::AwayFrom(center_x) => {
+            let dir = (enemy_x - center_x).signum();
+            if dir == 0.0 { 1.0 } else { dir }
+        }
+    }
+}
 
 /// Owns the active enemies. All creation and removal goes through `spawn` and
 /// `despawn` so a pool can replace instantiate/free later without touching the
@@ -85,15 +103,64 @@ impl EnemyManager {
         self.despawn(&mut enemy);
     }
 
+    /// X position of the closest living enemy to `from_x`.
+    pub fn nearest_x(&self, from_x: f32) -> Option<f32> {
+        let mut best: Option<(f32, f32)> = None;
+
+        for enemy in &self.enemies {
+            let enemy = enemy.bind();
+            if enemy.is_dead() {
+                continue;
+            }
+
+            let x = enemy.get_x();
+            let distance = (x - from_x).abs();
+            if best.map_or(true, |(best_distance, _)| distance < best_distance) {
+                best = Some((distance, x));
+            }
+        }
+
+        best.map(|(_, x)| x)
+    }
+
+    /// Up to `n` distinct living enemies within `center_x +/- half_range`,
+    /// returned as x positions in random order.
+    pub fn random_in_view(&self, center_x: f32, half_range: f32, n: i32) -> Vec<f32> {
+        let limit = n.max(0) as usize;
+        if limit == 0 {
+            return Vec::new();
+        }
+
+        let mut candidates: Vec<f32> = self
+            .enemies
+            .iter()
+            .filter_map(|enemy| {
+                let enemy = enemy.bind();
+                if enemy.is_dead() || (enemy.get_x() - center_x).abs() > half_range {
+                    None
+                } else {
+                    Some(enemy.get_x())
+                }
+            })
+            .collect();
+
+        for i in (1..candidates.len()).rev() {
+            let j = randi_range(0, i as i64) as usize;
+            candidates.swap(i, j);
+        }
+        candidates.truncate(limit);
+
+        candidates
+    }
+
     /// Damage every enemy whose body overlaps `[x1, x2]` and return how many
     /// were hit. Dead enemies are collected first, then removed through `kill`.
-    #[func]
     pub fn damage_in_range(
         &mut self,
         x1: f32,
         x2: f32,
         damage: f32,
-        knockback_dir: f32,
+        knockback: KnockbackMode,
         knockback_amount: f32,
     ) -> i32 {
         let (lo, hi) = if x1 <= x2 { (x1, x2) } else { (x2, x1) };
@@ -116,12 +183,74 @@ impl EnemyManager {
 
             let killed = {
                 let mut enemy = enemy.bind_mut();
-                enemy.apply_knockback(knockback_dir, knockback_amount);
+                enemy.apply_knockback(knockback_direction(knockback, x), knockback_amount);
                 enemy.take_damage(damage)
             };
 
             if killed {
                 dead.push(enemy.clone());
+            }
+        }
+
+        for enemy in dead {
+            self.kill(enemy);
+        }
+
+        hits
+    }
+
+    /// Damage up to `hit_cap` enemies that have not already been hit by the
+    /// caller. Used by projectiles, which keep their own hit list. Returns the
+    /// number of new hits.
+    pub fn damage_in_range_unique(
+        &mut self,
+        x1: f32,
+        x2: f32,
+        damage: f32,
+        knockback: KnockbackMode,
+        knockback_amount: f32,
+        hit_ids: &mut Vec<i64>,
+        hit_cap: usize,
+    ) -> i32 {
+        let cap = hit_cap.max(1);
+        if hit_ids.len() >= cap {
+            return 0;
+        }
+
+        let (lo, hi) = if x1 <= x2 { (x1, x2) } else { (x2, x1) };
+
+        let mut hits = 0;
+        let mut dead: Vec<Gd<Enemy>> = Vec::new();
+
+        for enemy in self.enemies.iter_mut() {
+            let id = enemy.instance_id().to_i64();
+            if hit_ids.contains(&id) {
+                continue;
+            }
+
+            let (x, half_width, is_dead) = {
+                let enemy = enemy.bind();
+                (enemy.get_x(), enemy.get_half_width(), enemy.is_dead())
+            };
+
+            if is_dead || x + half_width < lo || x - half_width > hi {
+                continue;
+            }
+
+            let killed = {
+                let mut enemy = enemy.bind_mut();
+                enemy.apply_knockback(knockback_direction(knockback, x), knockback_amount);
+                enemy.take_damage(damage)
+            };
+
+            hit_ids.push(id);
+            hits += 1;
+
+            if killed {
+                dead.push(enemy.clone());
+            }
+            if hit_ids.len() >= cap {
+                break;
             }
         }
 

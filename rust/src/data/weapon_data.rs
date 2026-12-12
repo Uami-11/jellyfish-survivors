@@ -1,8 +1,7 @@
-use godot::classes::Resource;
+use godot::classes::{Resource, SpriteFrames};
 use godot::prelude::*;
 
-/// Behavior archetypes shared by all weapons. Step 3 only implements `Melee`;
-/// the rest log a warning until step 6 fills them in.
+/// Behavior archetypes shared by all weapons.
 #[derive(GodotConvert, Var, Export, Clone, Copy, Eq, PartialEq, Debug, Default)]
 #[godot(via = i64)]
 #[repr(i64)]
@@ -11,8 +10,21 @@ pub enum WeaponArchetype {
     Melee = 0,
     Projectile = 1,
     Beam = 2,
-    Zone = 3,
+    Strike = 3,
     Pulse = 4,
+}
+
+/// How a weapon picks the direction or position of its shots.
+#[derive(GodotConvert, Var, Export, Clone, Copy, Eq, PartialEq, Debug, Default)]
+#[godot(via = i64)]
+#[repr(i64)]
+pub enum Aim {
+    #[default]
+    Facing = 0,
+    BothSides = 1,
+    Nearest = 2,
+    RandomInView = 3,
+    SelfCentered = 4,
 }
 
 /// Data-driven description of one weapon, authored as a `.tres`.
@@ -32,6 +44,9 @@ pub struct WeaponData {
     pub archetype: WeaponArchetype,
 
     #[export]
+    pub aim: Aim,
+
+    #[export]
     #[init(val = 25.0)]
     pub base_damage: f32,
 
@@ -40,7 +55,8 @@ pub struct WeaponData {
     #[init(val = 0.8)]
     pub cooldown: f32,
 
-    /// Reach in pixels. For melee this is how far the swing extends.
+    /// Reach in pixels. For melee this is how far the swing extends; for
+    /// pulses and strikes it is the hit radius.
     #[export]
     #[init(val = 56.0)]
     pub area: f32,
@@ -54,4 +70,53 @@ pub struct WeaponData {
     #[export]
     #[init(val = 0.10)]
     pub growth_per_level: f32,
+
+    /// Frames used by the visual. Projectiles and one-shot effects share this.
+    #[export]
+    pub sprite_frames: OnEditor<Gd<SpriteFrames>>,
+
+    /// Animation name inside `sprite_frames`.
+    #[export]
+    #[init(val = StringName::from("default"))]
+    pub anim: StringName,
+
+    /// Animation playback rate. Zero keeps the SpriteFrames animation speed.
+    #[export]
+    #[init(val = 0.0)]
+    pub anim_fps: f32,
+
+    /// Extra visual multiplier on top of the area-driven sizing.
+    #[export]
+    #[init(val = 1.0)]
+    pub visual_scale: f32,
+
+    /// Shots fired per attack before `Stats.extra_count` is added.
+    #[export]
+    #[init(val = 1)]
+    pub count: i32,
+
+    /// Extra enemies a projectile can hit beyond the first.
+    #[export]
+    #[init(val = 0)]
+    pub pierce: i32,
+
+    /// Projectile speed in pixels per second.
+    #[export]
+    #[init(val = 240.0)]
+    pub speed: f32,
+
+    /// Projectile lifetime in seconds.
+    #[export]
+    #[init(val = 2.0)]
+    pub lifetime: f32,
+
+    /// Seconds between shots in a multi-shot volley.
+    #[export]
+    #[init(val = 0.0)]
+    pub volley_gap: f32,
+
+    /// Animation frame at which a non-projectile hit lands.
+    #[export]
+    #[init(val = 0)]
+    pub hit_frame: i32,
 }

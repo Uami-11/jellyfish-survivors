@@ -1,8 +1,8 @@
 /// Multipliers applied on top of every weapon and run stat. Step 7 recomputes
 /// these from meta upgrades and passives; until then everything stays neutral.
 ///
-/// Step 3 only reads `damage`, `cooldown` and `area`, but the architecture asks
-/// for the full set up front so nothing needs rewiring later.
+/// The architecture asks for the full set up front so nothing needs rewiring
+/// later. `extra_count` is additive because volleys are whole shots.
 #[allow(dead_code)]
 #[derive(Clone, Copy, Debug)]
 pub struct Stats {
@@ -10,7 +10,7 @@ pub struct Stats {
     pub cooldown: f32,
     pub area: f32,
     pub speed: f32,
-    pub count: f32,
+    pub extra_count: i32,
     pub magnet: f32,
     pub xp: f32,
     pub gold: f32,
@@ -26,7 +26,7 @@ impl Default for Stats {
             cooldown: 1.0,
             area: 1.0,
             speed: 1.0,
-            count: 1.0,
+            extra_count: 0,
             magnet: 1.0,
             xp: 1.0,
             gold: 1.0,

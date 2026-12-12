@@ -1,0 +1,9 @@
+[gd_resource type="WeaponData" format=3 uid="uid://cylqj6v4g41oh"]
+
+[ext_resource type="SpriteFrames" uid="uid://n411ht12jojl" path="res://data/weapons/slash_crescent/slash_crescent_frames.tres" id="1_pncj4"]
+
+[resource]
+id = &"slash_crescent"
+display_name = "Slash"
+sprite_frames = ExtResource("1_pncj4")
+anim_fps = 5.0
