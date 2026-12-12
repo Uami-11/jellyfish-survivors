@@ -42,14 +42,17 @@ impl PickupManager {
                 .pickups
                 .iter()
                 .enumerate()
-                .min_by(|(_, a), (_, b)| {
+                .max_by(|(_, a), (_, b)| {
                     let da = (a.bind().get_x() - x).abs();
                     let db = (b.bind().get_x() - x).abs();
                     da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
                 })
                 .map(|(index, _)| index)
             {
-                self.pickups[index].bind_mut().add_value(value);
+                let mut old_pickup = self.pickups.remove(index);
+                let carried_value = old_pickup.bind().get_value();
+                old_pickup.queue_free();
+                self.spawn_honey(x, value.saturating_add(carried_value));
                 return;
             }
         }
