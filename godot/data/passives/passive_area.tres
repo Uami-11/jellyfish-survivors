@@ -1,0 +1,9 @@
+[gd_resource type="PassiveData" format=3]
+
+[resource]
+id = &"storage_upgrade"
+display_name = "Storage Upgrade"
+description = "+10% weapon area"
+stat = 2
+per_level = 0.1
+weight = 40

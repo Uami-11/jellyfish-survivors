@@ -1,0 +1,9 @@
+[gd_resource type="PassiveData" format=3]
+
+[resource]
+id = &"upsell"
+display_name = "Upsell"
+description = "+10% weapon damage"
+stat = 0
+per_level = 0.1
+weight = 40

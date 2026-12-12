@@ -4,12 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://by4xkboum2wsq" path="res://scenes/characters/enemies/enemy.tscn" id="1_sugp2"]
 [ext_resource type="PackedScene" uid="uid://cqvckriq1u58j" path="res://scenes/pickups/pickup.tscn" id="1_tbgi4"]
 [ext_resource type="EnemyData" uid="uid://b1uy1wq7qdca8" path="res://data/enemies/gummy_bear.tres" id="2_jyhfs"]
-[ext_resource type="WeaponData" uid="uid://cylqj6v4g41oh" path="res://data/weapons/slash_crescent/slash_crescent.tres" id="5_choun"]
-[ext_resource type="WeaponData" uid="uid://d1h8q2m7v4lax" path="res://data/weapons/heart_bullet/heart_bullet.tres" id="6_ya4ey"]
-[ext_resource type="WeaponData" uid="uid://c4qar2y6k1v7m" path="res://data/weapons/purple_spiky_burst/purple_spiky_burst.tres" id="7_eb6dy"]
-[ext_resource type="WeaponData" uid="uid://d06d3mt6ysb5" path="res://data/weapons/fiery_explosion/fiery_explosion.tres" id="8_trceg"]
-[ext_resource type="WeaponData" uid="uid://b2m7lav4r1t6x" path="res://data/weapons/beam/beam.tres" id="9_a8y0u"]
-[ext_resource type="WeaponData" uid="uid://b7s3n5w1t8c2r" path="res://data/weapons/blue_shuriken/blue_shuriken.tres" id="10_jkv2x"]
+[ext_resource type="PackedScene" uid="uid://j4td3rcauc7f" path="res://scenes/weapons/weapon.tscn" id="5_weapon"]
 
 [node name="Main" type="Node" unique_id=1278734652]
 
@@ -47,32 +42,10 @@ sprite = NodePath("Sprite2D")
 [node name="Sprite2D" type="Sprite2D" parent="World/Lane/Player" unique_id=533388957]
 texture = ExtResource("1_o5qli")
 
-[node name="Weapons" type="Node2D" parent="World/Lane/Player" unique_id=545574515]
+[node name="Weapons" type="WeaponHolder" parent="World/Lane/Player" unique_id=545574515 node_paths=PackedStringArray("player")]
+weapon_scene = ExtResource("5_weapon")
+player = NodePath("..")
 position = Vector2(16, 16)
-
-[node name="SlashCrescent" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=986103311 node_paths=PackedStringArray("player")]
-data = ExtResource("5_choun")
-player = NodePath("../..")
-
-[node name="HeartBullet" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=1337989777 node_paths=PackedStringArray("player")]
-data = ExtResource("6_ya4ey")
-player = NodePath("../..")
-
-[node name="PurpleSpikyBurst" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=517287645 node_paths=PackedStringArray("player")]
-data = ExtResource("7_eb6dy")
-player = NodePath("../..")
-
-[node name="FieryExplosion" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=228216159 node_paths=PackedStringArray("player")]
-data = ExtResource("8_trceg")
-player = NodePath("../..")
-
-[node name="Beam" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=1434573413 node_paths=PackedStringArray("player")]
-data = ExtResource("9_a8y0u")
-player = NodePath("../..")
-
-[node name="BlueShuriken" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=447338027 node_paths=PackedStringArray("player")]
-data = ExtResource("10_jkv2x")
-player = NodePath("../..")
 
 [node name="Camera2D" type="FollowCamera" parent="World" unique_id=2020465221 node_paths=PackedStringArray("player")]
 lead_distance = 0.0
@@ -143,13 +116,19 @@ grow_vertical = 0
 text = "00:00"
 horizontal_alignment = 2
 
-[node name="LevelUpScreen" type="LevelUpScreen" parent="UI" unique_id=679850049 node_paths=PackedStringArray("card1_button", "card2_button", "card3_button", "card1_title", "card2_title", "card3_title", "card1_description", "card2_description", "card3_description", "countdown_label")]
+[node name="LevelUpScreen" type="LevelUpScreen" parent="UI" unique_id=679850049 node_paths=PackedStringArray("card1_button", "card2_button", "card3_button", "card1_icon", "card2_icon", "card3_icon", "card1_title", "card2_title", "card3_title", "card1_subtitle", "card2_subtitle", "card3_subtitle", "card1_description", "card2_description", "card3_description", "countdown_label")]
 card1_button = NodePath("Cards/Card1/Button")
 card2_button = NodePath("Cards/Card2/Button")
 card3_button = NodePath("Cards/Card3/Button")
+card1_icon = NodePath("Cards/Card1/Icon")
+card2_icon = NodePath("Cards/Card2/Icon")
+card3_icon = NodePath("Cards/Card3/Icon")
 card1_title = NodePath("Cards/Card1/Title")
 card2_title = NodePath("Cards/Card2/Title")
 card3_title = NodePath("Cards/Card3/Title")
+card1_subtitle = NodePath("Cards/Card1/Subtitle")
+card2_subtitle = NodePath("Cards/Card2/Subtitle")
+card3_subtitle = NodePath("Cards/Card3/Subtitle")
 card1_description = NodePath("Cards/Card1/Description")
 card2_description = NodePath("Cards/Card2/Description")
 card3_description = NodePath("Cards/Card3/Description")
@@ -208,11 +187,30 @@ offset_bottom = 42.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
+[node name="Icon" type="TextureRect" parent="UI/LevelUpScreen/Cards/Card1" unique_id=586088751]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 44.0
+offset_right = 74.0
+offset_bottom = 72.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Subtitle" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=923847778]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 0
+offset_left = 10.0
+offset_top = 74.0
+offset_right = 110.0
+offset_bottom = 94.0
+horizontal_alignment = 1
+autowrap_mode = 2
+
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1629245821]
 custom_minimum_size = Vector2(100, 120)
 layout_mode = 0
 offset_left = 10.0
-offset_top = 50.0
+offset_top = 96.0
 offset_right = 110.0
 offset_bottom = 180.0
 horizontal_alignment = 1
@@ -242,11 +240,30 @@ offset_bottom = 42.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
+[node name="Icon" type="TextureRect" parent="UI/LevelUpScreen/Cards/Card2" unique_id=191238590]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 44.0
+offset_right = 74.0
+offset_bottom = 72.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Subtitle" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=121138380]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 0
+offset_left = 10.0
+offset_top = 74.0
+offset_right = 110.0
+offset_bottom = 94.0
+horizontal_alignment = 1
+autowrap_mode = 2
+
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=1561143168]
 custom_minimum_size = Vector2(100, 120)
 layout_mode = 0
 offset_left = 10.0
-offset_top = 50.0
+offset_top = 96.0
 offset_right = 110.0
 offset_bottom = 180.0
 horizontal_alignment = 1
@@ -276,11 +293,30 @@ offset_bottom = 42.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
+[node name="Icon" type="TextureRect" parent="UI/LevelUpScreen/Cards/Card3" unique_id=1657600639]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 44.0
+offset_right = 74.0
+offset_bottom = 72.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Subtitle" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=927494812]
+custom_minimum_size = Vector2(100, 20)
+layout_mode = 0
+offset_left = 10.0
+offset_top = 74.0
+offset_right = 110.0
+offset_bottom = 94.0
+horizontal_alignment = 1
+autowrap_mode = 2
+
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=431040842]
 custom_minimum_size = Vector2(100, 120)
 layout_mode = 0
 offset_left = 10.0
-offset_top = 50.0
+offset_top = 96.0
 offset_right = 110.0
 offset_bottom = 180.0
 horizontal_alignment = 1

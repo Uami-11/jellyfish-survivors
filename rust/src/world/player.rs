@@ -26,6 +26,10 @@ pub struct Player {
     #[init(val = 100.0)]
     current_hp: f32,
 
+    /// `max_hp * Stats.max_hp`, recomputed when the loadout changes.
+    #[init(val = 100.0)]
+    effective_max_hp: f32,
+
     #[export]
     #[init(val = 16.0)]
     pub half_width: f32,
@@ -75,7 +79,7 @@ impl Player {
         events
             .signals()
             .player_hurt()
-            .emit(self.current_hp, self.max_hp);
+            .emit(self.current_hp, self.effective_max_hp);
 
         if self.current_hp <= 0.0 {
             // Set this before emitting so a re-entrant hit can't emit twice.
@@ -88,11 +92,20 @@ impl Player {
 #[godot_api]
 impl INode2D for Player {
     fn ready(&mut self) {
-        self.current_hp = self.max_hp;
+        self.effective_max_hp = self.max_hp;
+        self.current_hp = self.effective_max_hp;
         self.apply_facing();
+
+        autoload::events(&self.base())
+            .signals()
+            .loadout_changed()
+            .connect_other(self, Self::on_loadout_changed);
     }
 
     fn process(&mut self, delta: f64) {
+        // Copy stats once per frame; weapons and pickups read their own.
+        let speed = autoload::run_state(&self.base()).bind().stats().speed;
+
         if !self.dead {
             let axis = Input::singleton().get_axis("move_left", "move_right");
 
@@ -104,7 +117,7 @@ impl INode2D for Player {
 
             if axis != 0.0 {
                 let mut pos = self.base().get_position();
-                pos.x += axis * self.move_speed * delta as f32;
+                pos.x += axis * self.move_speed * speed * delta as f32;
                 self.base_mut().set_position(pos);
             }
 
@@ -116,6 +129,19 @@ impl INode2D for Player {
 }
 
 impl Player {
+    /// Max-HP passives raise the cap and heal by the increase, so a Max HP
+    /// pick is never a dead card.
+    fn on_loadout_changed(&mut self) {
+        let stats = autoload::run_state(&self.base()).bind().stats();
+        let new_max = self.max_hp * stats.max_hp;
+        let difference = new_max - self.effective_max_hp;
+        self.effective_max_hp = new_max;
+
+        if !self.dead && difference != 0.0 {
+            self.current_hp = (self.current_hp + difference).clamp(0.0, self.effective_max_hp);
+        }
+    }
+
     fn apply_facing(&mut self) {
         let flip = self.facing < 0;
         self.sprite.set_flip_h(flip);

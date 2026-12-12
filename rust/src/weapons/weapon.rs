@@ -34,13 +34,11 @@ const BEAM_ANIM_HEAD: &str = "head";
 pub struct Weapon {
     base: Base<Node2D>,
 
-    #[export]
-    data: OnEditor<Gd<WeaponData>>,
+    /// Set by `setup` before the weapon enters the tree.
+    data: Option<Gd<WeaponData>>,
 
-    /// Assigned in the Inspector. Runtime-spawned weapons can set this property
-    /// through the generated setter.
-    #[export]
-    player: OnEditor<Gd<Player>>,
+    /// Provided by the weapon holder, which owns the inspector-wired Player.
+    player: Option<Gd<Player>>,
 
     #[init(val = 1)]
     level: i32,
@@ -95,7 +93,10 @@ struct WeaponSpec {
     anim_fps: f32,
     visual_scale: f32,
     count: i32,
+    count_every: i32,
     pierce: i32,
+    pierce_every: i32,
+    area_every: i32,
     speed: f32,
     lifetime: f32,
     volley_gap: f32,
@@ -119,8 +120,26 @@ impl Weapon {
     }
 
     #[func]
-    pub fn level_up(&mut self) {
-        self.level += 1;
+    pub fn set_level(&mut self, level: i32) {
+        self.level = level.max(1);
+    }
+
+    /// Called by the weapon holder before the node enters the tree. Children
+    /// and the tree are not available here, so only plain state is assigned.
+    pub fn setup(&mut self, data: Gd<WeaponData>, level: i32, player: Gd<Player>) {
+        self.data = Some(data);
+        self.player = Some(player);
+        self.level = level.max(1);
+        // Fire shortly after the level-up overlay closes instead of waiting a
+        // full cooldown.
+        self.cooldown_timer = 0.3;
+    }
+
+    pub fn get_weapon_id(&self) -> String {
+        self.data
+            .as_ref()
+            .map(|data| data.bind().id.to_string())
+            .unwrap_or_default()
     }
 }
 
@@ -139,7 +158,11 @@ impl INode2D for Weapon {
         // the meantime.
         self.tick_delayed_hits(delta as f32);
 
-        if self.player.bind().is_dead() {
+        if self
+            .player
+            .as_ref()
+            .map_or(true, |player| player.bind().is_dead())
+        {
             return;
         }
 
@@ -197,9 +220,9 @@ impl Weapon {
         false
     }
 
-    fn read_spec(&self) -> WeaponSpec {
-        let data = self.data.bind();
-        WeaponSpec {
+    fn read_spec(&self) -> Option<WeaponSpec> {
+        let data = self.data.as_ref()?.bind();
+        Some(WeaponSpec {
             display_name: data.display_name.clone(),
             archetype: data.archetype,
             aim: data.aim,
@@ -213,12 +236,42 @@ impl Weapon {
             anim_fps: data.anim_fps,
             visual_scale: data.visual_scale,
             count: data.count,
+            count_every: data.count_every,
             pierce: data.pierce,
+            pierce_every: data.pierce_every,
+            area_every: data.area_every,
             speed: data.speed,
             lifetime: data.lifetime,
             volley_gap: data.volley_gap,
             hit_frame: data.hit_frame,
+        })
+    }
+
+    fn player_pose(&self) -> Option<(f32, f32)> {
+        self.player.as_ref().map(|player| {
+            let player = player.bind();
+            (player.get_x(), player.get_facing() as f32)
+        })
+    }
+
+    fn milestone_steps(&self, every: i32) -> i32 {
+        if every <= 0 {
+            0
+        } else {
+            self.level.max(1) / every
         }
+    }
+
+    fn shot_count(&self, spec: &WeaponSpec, stats: &Stats) -> i32 {
+        (spec.count + stats.extra_count + self.milestone_steps(spec.count_every)).max(1)
+    }
+
+    fn pierce_count(&self, spec: &WeaponSpec) -> i32 {
+        spec.pierce + self.milestone_steps(spec.pierce_every)
+    }
+
+    fn area_multiplier(&self, spec: &WeaponSpec) -> f32 {
+        1.0 + 0.15 * self.milestone_steps(spec.area_every) as f32
     }
 
     fn current_stats(&self) -> Stats {
@@ -240,7 +293,9 @@ impl Weapon {
     }
 
     fn try_start_volley(&mut self) {
-        let spec = self.read_spec();
+        let Some(spec) = self.read_spec() else {
+            return;
+        };
 
         if !Self::supports_aim(spec.archetype, spec.aim) {
             if !self.aim_warning_printed {
@@ -280,8 +335,10 @@ impl Weapon {
         }
 
         let stats = self.current_stats();
-        let player_x = self.player.bind().get_x();
-        let total = (spec.count + stats.extra_count).max(1);
+        let Some((player_x, _facing)) = self.player_pose() else {
+            return;
+        };
+        let total = self.shot_count(&spec, &stats);
 
         let shots = match spec.aim {
             Aim::Nearest => {
@@ -348,11 +405,12 @@ impl Weapon {
         self.volley_index += 1;
         self.volley_remaining -= 1;
 
-        let spec = self.read_spec();
+        let Some(spec) = self.read_spec() else {
+            return;
+        };
         let stats = self.current_stats();
-        let (player_x, facing) = {
-            let player = self.player.bind();
-            (player.get_x(), player.get_facing() as f32)
+        let Some((player_x, facing)) = self.player_pose() else {
+            return;
         };
         let damage = self.damage_for(&spec, &stats);
 
@@ -433,7 +491,7 @@ impl Weapon {
         damage: f32,
     ) {
         let dir = Self::shot_direction(spec, index, facing, total_shots);
-        let reach = spec.area * stats.area;
+        let reach = spec.area * stats.area * self.area_multiplier(spec);
 
         self.delayed_hits.push(DelayedHit {
             timer: Self::hit_delay(spec, &spec.anim),
@@ -458,7 +516,7 @@ impl Weapon {
     }
 
     fn fire_pulse(&mut self, spec: &WeaponSpec, stats: &Stats, player_x: f32, damage: f32) {
-        let reach = spec.area * stats.area;
+        let reach = spec.area * stats.area * self.area_multiplier(spec);
 
         self.delayed_hits.push(DelayedHit {
             timer: Self::hit_delay(spec, &spec.anim),
@@ -485,7 +543,7 @@ impl Weapon {
             return;
         };
 
-        let reach = spec.area * stats.area;
+        let reach = spec.area * stats.area * self.area_multiplier(spec);
 
         self.delayed_hits.push(DelayedHit {
             timer: Self::hit_delay(spec, &spec.anim),
@@ -518,7 +576,7 @@ impl Weapon {
         damage: f32,
     ) {
         let dir = Self::shot_direction(spec, index, facing, total_shots);
-        let reach = spec.area * stats.area;
+        let reach = spec.area * stats.area * self.area_multiplier(spec);
         let middle_anim = StringName::from(BEAM_ANIM_MIDDLE);
 
         self.delayed_hits.push(DelayedHit {
@@ -586,7 +644,11 @@ impl Weapon {
             Some(layer) => layer.get_global_position(),
             None => self.base().get_global_position(),
         };
-        let world_y = self.player.get_global_position().y;
+        let world_y = self
+            .player
+            .as_ref()
+            .map(|player| player.get_global_position().y)
+            .unwrap_or(0.0);
         let position = Vector2::new(
             (world_x - parent_origin.x).round(),
             (world_y - parent_origin.y).round(),
@@ -616,8 +678,15 @@ impl Weapon {
             return;
         };
 
-        let player_position = self.player.get_global_position();
+        let Some(player_position) = self
+            .player
+            .as_ref()
+            .map(|player| player.get_global_position())
+        else {
+            return;
+        };
         let speed = spec.speed * stats.speed;
+        let pierce = self.pierce_count(spec);
 
         let mut projectile = Projectile::new_alloc();
         projectile.bind_mut().setup(
@@ -630,7 +699,7 @@ impl Weapon {
             dir,
             speed,
             damage,
-            spec.pierce,
+            pierce,
             spec.lifetime,
             spec.knockback,
         );
