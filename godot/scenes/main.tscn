@@ -174,7 +174,8 @@ card1_description = NodePath("Cards/Card1/Description")
 card2_description = NodePath("Cards/Card2/Description")
 card3_description = NodePath("Cards/Card3/Description")
 countdown_label = NodePath("CountdownLabel")
-anchors_preset = 15
+anchors_preset = -1
+anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -197,17 +198,17 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -188.0
-offset_top = -95.0
-offset_right = 188.0
-offset_bottom = 95.0
+offset_left = -143.0
+offset_top = -60.0
+offset_right = 143.0
+offset_bottom = 60.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Card1" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=789937423]
-custom_minimum_size = Vector2(120, 190)
+custom_minimum_size = Vector2(90, 120)
 layout_mode = 2
 
 [node name="Button" type="Button" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1977608792]
@@ -220,47 +221,47 @@ grow_vertical = 2
 mouse_default_cursor_shape = 2
 
 [node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1647553915]
-custom_minimum_size = Vector2(100, 28)
+custom_minimum_size = Vector2(74, 20)
 layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 110.0
-offset_bottom = 42.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 82.0
+offset_bottom = 26.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Icon" type="TextureRect" parent="UI/LevelUpScreen/Cards/Card1" unique_id=586088751]
 layout_mode = 0
-offset_left = 46.0
-offset_top = 44.0
-offset_right = 74.0
-offset_bottom = 72.0
+offset_left = 35.0
+offset_top = 38.0
+offset_right = 55.0
+offset_bottom = 58.0
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Subtitle" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=923847778]
-custom_minimum_size = Vector2(100, 20)
+custom_minimum_size = Vector2(74, 16)
 layout_mode = 0
-offset_left = 10.0
-offset_top = 74.0
-offset_right = 110.0
-offset_bottom = 94.0
+offset_left = 8.0
+offset_top = 62.0
+offset_right = 82.0
+offset_bottom = 78.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card1" unique_id=1629245821]
-custom_minimum_size = Vector2(100, 120)
+custom_minimum_size = Vector2(74, 34)
 layout_mode = 0
-offset_left = 10.0
-offset_top = 96.0
-offset_right = 110.0
-offset_bottom = 180.0
+offset_left = 8.0
+offset_top = 82.0
+offset_right = 82.0
+offset_bottom = 116.0
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="Card2" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=2015933292]
-custom_minimum_size = Vector2(120, 190)
+custom_minimum_size = Vector2(90, 120)
 layout_mode = 2
 
 [node name="Button" type="Button" parent="UI/LevelUpScreen/Cards/Card2" unique_id=394124919]
@@ -273,47 +274,47 @@ grow_vertical = 2
 mouse_default_cursor_shape = 2
 
 [node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=1243184120]
-custom_minimum_size = Vector2(100, 28)
+custom_minimum_size = Vector2(74, 20)
 layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 110.0
-offset_bottom = 42.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 82.0
+offset_bottom = 26.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Icon" type="TextureRect" parent="UI/LevelUpScreen/Cards/Card2" unique_id=191238590]
 layout_mode = 0
-offset_left = 46.0
-offset_top = 44.0
-offset_right = 74.0
-offset_bottom = 72.0
+offset_left = 35.0
+offset_top = 38.0
+offset_right = 55.0
+offset_bottom = 58.0
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Subtitle" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=121138380]
-custom_minimum_size = Vector2(100, 20)
+custom_minimum_size = Vector2(74, 16)
 layout_mode = 0
-offset_left = 10.0
-offset_top = 74.0
-offset_right = 110.0
-offset_bottom = 94.0
+offset_left = 8.0
+offset_top = 62.0
+offset_right = 82.0
+offset_bottom = 78.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card2" unique_id=1561143168]
-custom_minimum_size = Vector2(100, 120)
+custom_minimum_size = Vector2(74, 34)
 layout_mode = 0
-offset_left = 10.0
-offset_top = 96.0
-offset_right = 110.0
-offset_bottom = 180.0
+offset_left = 8.0
+offset_top = 82.0
+offset_right = 82.0
+offset_bottom = 116.0
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="Card3" type="Panel" parent="UI/LevelUpScreen/Cards" unique_id=1840439932]
-custom_minimum_size = Vector2(120, 190)
+custom_minimum_size = Vector2(90, 120)
 layout_mode = 2
 
 [node name="Button" type="Button" parent="UI/LevelUpScreen/Cards/Card3" unique_id=1393006158]
@@ -326,56 +327,54 @@ grow_vertical = 2
 mouse_default_cursor_shape = 2
 
 [node name="Title" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=1311923152]
-custom_minimum_size = Vector2(100, 28)
+custom_minimum_size = Vector2(74, 20)
 layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 110.0
-offset_bottom = 42.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 82.0
+offset_bottom = 26.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Icon" type="TextureRect" parent="UI/LevelUpScreen/Cards/Card3" unique_id=1657600639]
 layout_mode = 0
-offset_left = 46.0
-offset_top = 44.0
-offset_right = 74.0
-offset_bottom = 72.0
+offset_left = 35.0
+offset_top = 38.0
+offset_right = 55.0
+offset_bottom = 58.0
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Subtitle" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=927494812]
-custom_minimum_size = Vector2(100, 20)
+custom_minimum_size = Vector2(74, 16)
 layout_mode = 0
-offset_left = 10.0
-offset_top = 74.0
-offset_right = 110.0
-offset_bottom = 94.0
+offset_left = 8.0
+offset_top = 62.0
+offset_right = 82.0
+offset_bottom = 78.0
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Description" type="Label" parent="UI/LevelUpScreen/Cards/Card3" unique_id=431040842]
-custom_minimum_size = Vector2(100, 120)
+custom_minimum_size = Vector2(74, 34)
 layout_mode = 0
-offset_left = 10.0
-offset_top = 96.0
-offset_right = 110.0
-offset_bottom = 180.0
+offset_left = 8.0
+offset_top = 82.0
+offset_right = 82.0
+offset_bottom = 116.0
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="CountdownLabel" type="Label" parent="UI/LevelUpScreen" unique_id=2000000001]
 layout_mode = 1
-anchors_preset = 7
+anchors_preset = 5
 anchor_left = 0.5
-anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 1.0
 offset_left = -120.0
-offset_top = -30.0
+offset_top = -80.0
 offset_right = 120.0
-offset_bottom = -10.0
+offset_bottom = -64.0
 grow_horizontal = 2
 grow_vertical = 0
 text = "Randomly selecting in 5..."

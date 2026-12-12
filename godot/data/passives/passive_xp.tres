@@ -1,8 +1,11 @@
 [gd_resource type="PassiveData" format=3 uid="uid://cesd1665aa64q"]
 
+[ext_resource type="Texture2D" uid="uid://i3s252ycqv5w" path="res://data/passives/exp_icon.png" id="1_572tm"]
+
 [resource]
 id = &"loyalty_program"
-display_name = "Increase XP"
+display_name = "XP"
 description = "+10% XP gain"
+icon = ExtResource("1_572tm")
 stat = 6
 per_level = 0.1

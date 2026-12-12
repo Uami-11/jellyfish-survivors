@@ -1,8 +1,11 @@
 [gd_resource type="PassiveData" format=3 uid="uid://baen8c340rgd8"]
 
+[ext_resource type="Texture2D" uid="uid://boodrx5yd20w" path="res://data/passives/increase_speed_icon.png" id="1_5h37p"]
+
 [resource]
 id = &"five_g"
-display_name = "Increase Movement Speed"
-description = "+8% movement speed"
+display_name = "Movement"
+description = "+8% speed"
+icon = ExtResource("1_5h37p")
 stat = 3
 per_level = 0.08

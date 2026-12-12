@@ -1,8 +1,11 @@
 [gd_resource type="PassiveData" format=3 uid="uid://djy3jthtc51er"]
 
+[ext_resource type="Texture2D" uid="uid://cadbnutgnir1n" path="res://data/passives/magnet_icon.png" id="1_sf5li"]
+
 [resource]
 id = &"magsafe"
-display_name = "Increase EXP Pickup"
+display_name = "EXP Pickup"
 description = "+20% pickup range"
+icon = ExtResource("1_sf5li")
 stat = 4
 per_level = 0.2
