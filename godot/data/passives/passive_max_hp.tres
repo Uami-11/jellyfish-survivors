@@ -1,0 +1,9 @@
+[gd_resource type="PassiveData" format=3]
+
+[resource]
+id = &"battery_pack"
+display_name = "Battery Pack"
+description = "+12% maximum HP"
+stat = 5
+per_level = 0.12
+weight = 40

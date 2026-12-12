@@ -1,4 +1,4 @@
-use godot::classes::{Resource, SpriteFrames};
+use godot::classes::{Resource, SpriteFrames, Texture2D};
 use godot::prelude::*;
 
 /// Behavior archetypes shared by all weapons.
@@ -39,6 +39,14 @@ pub struct WeaponData {
 
     #[export]
     pub display_name: GString,
+
+    /// One short line shown on the upgrade card.
+    #[export]
+    pub description: GString,
+
+    /// Optional card icon. Empty falls back to the first frame of `anim`.
+    #[export]
+    pub icon: Option<Gd<Texture2D>>,
 
     #[export]
     pub archetype: WeaponArchetype,
@@ -95,10 +103,25 @@ pub struct WeaponData {
     #[init(val = 1)]
     pub count: i32,
 
+    /// One extra shot every N weapon levels. `0` disables the milestone.
+    #[export]
+    #[init(val = 0)]
+    pub count_every: i32,
+
     /// Extra enemies a projectile can hit beyond the first.
     #[export]
     #[init(val = 0)]
     pub pierce: i32,
+
+    /// One extra pierce every N weapon levels. `0` disables the milestone.
+    #[export]
+    #[init(val = 0)]
+    pub pierce_every: i32,
+
+    /// +15% area every N weapon levels. `0` disables the milestone.
+    #[export]
+    #[init(val = 0)]
+    pub area_every: i32,
 
     /// Projectile speed in pixels per second.
     #[export]

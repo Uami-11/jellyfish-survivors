@@ -1,5 +1,5 @@
 use godot::classes::object::ConnectFlags;
-use godot::classes::{Input, Node2D};
+use godot::classes::{Input, InputMap, Node2D};
 use godot::prelude::*;
 
 use crate::core::autoload;
@@ -24,7 +24,29 @@ impl INode2D for GameWorld {
     fn ready(&mut self) {
         autoload::run_state(&self.base()).bind_mut().reset();
 
+        let starter = {
+            let pool = autoload::upgrade_pool(&self.base());
+            let pool = pool.bind();
+            let configured = pool.starter_id();
+            if configured.is_empty() {
+                pool.first_weapon_id().unwrap_or_default()
+            } else {
+                configured
+            }
+        };
+
+        if starter.is_empty() {
+            godot_warn!("GameWorld: UpgradePoolGlobal has no starter weapon");
+        } else {
+            autoload::run_state(&self.base())
+                .bind_mut()
+                .add_weapon_level(&starter);
+        }
+
         let events = autoload::events(&self.base());
+        // The holder's ready() runs before this because it is a child, so it is
+        // already listening. Fill the starter weapon in immediately.
+        events.signals().loadout_changed().emit();
 
         // Temporary debug listener for the death path. Bound to this GameWorld so
         // it is removed automatically when the scene reloads.
@@ -49,6 +71,13 @@ impl INode2D for GameWorld {
                 self.base().get_tree().reload_current_scene();
             }
             return;
+        }
+
+        // TODO(step 7 debug): remove once the upgrade flow is tuned.
+        if InputMap::singleton().has_action("debug_honey")
+            && Input::singleton().is_action_just_pressed("debug_honey")
+        {
+            autoload::run_state(&self.base()).bind_mut().add_xp(500);
         }
 
         autoload::run_state(&self.base()).bind_mut().tick(delta);

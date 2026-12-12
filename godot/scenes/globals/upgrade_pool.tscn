@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://bq7j16ecqt27u"]
+
+[ext_resource type="WeaponData" path="res://data/weapons/slash_crescent/slash_crescent.tres" id="1_slash"]
+[ext_resource type="WeaponData" path="res://data/weapons/heart_bullet/heart_bullet.tres" id="2_heart"]
+[ext_resource type="WeaponData" path="res://data/weapons/blue_shuriken/blue_shuriken.tres" id="3_shuriken"]
+[ext_resource type="WeaponData" path="res://data/weapons/purple_spiky_burst/purple_spiky_burst.tres" id="4_burst"]
+[ext_resource type="WeaponData" path="res://data/weapons/fiery_explosion/fiery_explosion.tres" id="5_fire"]
+[ext_resource type="WeaponData" path="res://data/weapons/beam/beam.tres" id="6_beam"]
+[ext_resource type="PassiveData" path="res://data/passives/passive_damage.tres" id="7_damage"]
+[ext_resource type="PassiveData" path="res://data/passives/passive_cooldown.tres" id="8_cooldown"]
+[ext_resource type="PassiveData" path="res://data/passives/passive_area.tres" id="9_area"]
+[ext_resource type="PassiveData" path="res://data/passives/passive_speed.tres" id="10_speed"]
+[ext_resource type="PassiveData" path="res://data/passives/passive_magnet.tres" id="11_magnet"]
+[ext_resource type="PassiveData" path="res://data/passives/passive_max_hp.tres" id="12_max_hp"]
+[ext_resource type="PassiveData" path="res://data/passives/passive_xp.tres" id="13_xp"]
+
+[node name="UpgradePool" type="UpgradePool" unique_id=49992783]
+weapons = Array[WeaponData]([ExtResource("1_slash"), ExtResource("2_heart"), ExtResource("3_shuriken"), ExtResource("4_burst"), ExtResource("5_fire"), ExtResource("6_beam")])
+passives = Array[PassiveData]([ExtResource("7_damage"), ExtResource("8_cooldown"), ExtResource("9_area"), ExtResource("10_speed"), ExtResource("11_magnet"), ExtResource("12_max_hp"), ExtResource("13_xp")])
+starter_weapon_id = &"slash_crescent"

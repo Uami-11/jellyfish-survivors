@@ -1,9 +1,10 @@
+use std::collections::HashMap;
+
 use godot::prelude::*;
 
 use super::curves;
 use super::stats::Stats;
 use crate::core::autoload;
-use crate::core::stub_upgrades::StubUpgrade;
 
 /// Per-run state. GameWorld owns the lifetime: reset() at run start, tick() every frame.
 #[derive(GodotClass)]
@@ -28,6 +29,14 @@ pub struct RunState {
     #[init(val = 0)]
     kill_count: i32,
 
+    /// Weapon id -> owned level. Inserted at level 1 and never capped.
+    owned_weapons: HashMap<String, i32>,
+    /// Passive id -> owned level. Inserted at level 1 and never capped.
+    owned_passives: HashMap<String, i32>,
+    /// Level-ups resolved through the upgrade pool.
+    #[init(val = 0)]
+    picks_taken: i32,
+
     #[init(val = Stats::default())]
     pub stats: Stats,
 
@@ -47,6 +56,9 @@ impl RunState {
         self.gold_run = 0;
         self.pending_level_ups = 0;
         self.kill_count = 0;
+        self.owned_weapons.clear();
+        self.owned_passives.clear();
+        self.picks_taken = 0;
         self.stats = Stats::default();
         self.running = true;
     }
@@ -121,6 +133,37 @@ impl RunState {
         self.stats
     }
 
+    pub fn set_stats(&mut self, stats: Stats) {
+        self.stats = stats;
+    }
+
+    pub fn owned_weapons(&self) -> &HashMap<String, i32> {
+        &self.owned_weapons
+    }
+
+    pub fn owned_passives(&self) -> &HashMap<String, i32> {
+        &self.owned_passives
+    }
+
+    pub fn picks_taken(&self) -> i32 {
+        self.picks_taken
+    }
+
+    /// Add one level to a weapon, inserting it at level 1 when it is new.
+    pub fn add_weapon_level(&mut self, id: &str) {
+        *self.owned_weapons.entry(id.to_string()).or_insert(0) += 1;
+    }
+
+    /// Add one level to a passive, inserting it at level 1 when it is new.
+    pub fn add_passive_level(&mut self, id: &str) {
+        *self.owned_passives.entry(id.to_string()).or_insert(0) += 1;
+    }
+
+    /// Count a resolved level-up pick. The starter weapon does not count.
+    pub fn register_pick(&mut self) {
+        self.picks_taken += 1;
+    }
+
     pub fn add_xp(&mut self, amount: i32) {
         if !self.running || amount <= 0 {
             return;
@@ -140,16 +183,6 @@ impl RunState {
 
     pub fn consume_level_up(&mut self) {
         self.pending_level_ups = (self.pending_level_ups - 1).max(0);
-    }
-
-    pub fn apply_stub_upgrade(&mut self, upgrade: StubUpgrade) {
-        match upgrade {
-            StubUpgrade::Damage => self.stats.damage *= 1.15,
-            StubUpgrade::Cooldown => self.stats.cooldown *= 0.90,
-            StubUpgrade::Area => self.stats.area *= 1.15,
-            StubUpgrade::Magnet => self.stats.magnet *= 1.25,
-            StubUpgrade::Xp => self.stats.xp *= 1.10,
-        }
     }
 }
 
