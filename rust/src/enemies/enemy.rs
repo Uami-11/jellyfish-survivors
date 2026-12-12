@@ -462,7 +462,9 @@ impl Enemy {
     }
 
     pub fn get_tier(&self) -> crate::data::enemy_data::EnemyTier {
-        self.data.as_ref().map_or_default(|data| data.bind().tier)
+        self.data
+            .as_ref()
+            .map_or(Default::default(), |data| data.bind().tier)
     }
 }
 
