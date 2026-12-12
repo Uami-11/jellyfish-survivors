@@ -1,0 +1,25 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://n411ht12jojl"]
+
+[ext_resource type="Texture2D" uid="uid://b3dvx0yh3oat8" path="res://assets/sprites/attacks/All_Fire_Bullet_Pixel_16x16_00.png" id="1_74kl1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ega48"]
+atlas = ExtResource("1_74kl1")
+region = Rect2(448, 230, 32, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_80a3l"]
+atlas = ExtResource("1_74kl1")
+region = Rect2(480, 230, 32, 23)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ega48")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_80a3l")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
