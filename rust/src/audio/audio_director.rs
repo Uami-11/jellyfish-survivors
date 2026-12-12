@@ -406,10 +406,18 @@ impl AudioDirector {
     }
 
     fn tick_ducking(&mut self, delta: f32) {
+        let settings_db = {
+            let volume = autoload::settings(&self.base()).bind().get_music_volume();
+            if volume <= 0.001 {
+                -80.0
+            } else {
+                volume.log10() * 20.0
+            }
+        };
         let target = if self.base().get_tree().is_paused() {
-            -8.0
+            settings_db - 8.0
         } else {
-            0.0
+            settings_db
         };
         let t = (delta * 8.0).min(1.0);
         self.duck_db += (target - self.duck_db) * t;

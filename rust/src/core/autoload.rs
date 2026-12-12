@@ -3,6 +3,7 @@ use godot::prelude::*;
 
 use super::events::Events;
 use super::run_state::RunState;
+use super::settings::Settings;
 use super::upgrade_pool::UpgradePool;
 use crate::audio::audio_director::AudioDirector;
 
@@ -12,6 +13,7 @@ pub const RUN_STATE_PATH: &str = "/root/RunStateGlobal";
 pub const UPGRADE_POOL_PATH: &str = "/root/UpgradePoolGlobal";
 #[allow(dead_code)]
 pub const AUDIO_DIRECTOR_PATH: &str = "/root/AudioDirectorGlobal";
+pub const SETTINGS_PATH: &str = "/root/SettingsGlobal";
 
 /// Fetch the Events signal-bus autoload.
 #[allow(dead_code)]
@@ -32,4 +34,8 @@ pub fn upgrade_pool(from: &Node) -> Gd<UpgradePool> {
 #[allow(dead_code)]
 pub fn audio_director(from: &Node) -> Gd<AudioDirector> {
     from.get_node_as(AUDIO_DIRECTOR_PATH)
+}
+
+pub fn settings(from: &Node) -> Gd<Settings> {
+    from.get_node_as(SETTINGS_PATH)
 }

@@ -131,6 +131,12 @@ impl ICamera2D for FollowCamera {
     }
 
     fn process(&mut self, delta: f64) {
+        self.shake_enabled = crate::core::autoload::settings(&self.base())
+            .bind()
+            .is_screen_shake_enabled();
+        if !self.shake_enabled {
+            self.clear_shake();
+        }
         self.tick_shake(delta as f32);
 
         // Borrow the player in a small block so bind() ends before we touch self.

@@ -2,6 +2,7 @@ use godot::classes::{Button, Control, IControl, Os};
 use godot::prelude::*;
 
 use crate::core::autoload;
+use crate::ui::settings_panel::SettingsPanel;
 
 #[derive(GodotClass)]
 #[class(init, base=Control)]
@@ -13,7 +14,11 @@ pub struct MainMenu {
     #[export]
     play_button: OnEditor<Gd<Button>>,
     #[export]
+    settings_button: OnEditor<Gd<Button>>,
+    #[export]
     quit_button: OnEditor<Gd<Button>>,
+    #[export]
+    settings_panel: OnEditor<Gd<SettingsPanel>>,
 }
 
 #[godot_api]
@@ -31,9 +36,22 @@ impl IControl for MainMenu {
             }
         });
         let instance_id = self.base().instance_id();
+        self.settings_button.signals().pressed().connect(move || {
+            if let Ok(mut menu) = Gd::<MainMenu>::try_from_instance_id(instance_id) {
+                menu.bind_mut().open_settings();
+            }
+        });
+        let instance_id = self.base().instance_id();
         self.quit_button.signals().pressed().connect(move || {
             if let Ok(mut menu) = Gd::<MainMenu>::try_from_instance_id(instance_id) {
                 menu.bind_mut().on_quit_pressed();
+            }
+        });
+
+        let instance_id = self.base().instance_id();
+        self.settings_panel.signals().closed().connect(move || {
+            if let Ok(mut menu) = Gd::<MainMenu>::try_from_instance_id(instance_id) {
+                menu.bind_mut().settings_closed();
             }
         });
 
@@ -43,6 +61,15 @@ impl IControl for MainMenu {
                 menu.bind_mut().on_button_hover(true);
             }
         });
+        let instance_id = self.base().instance_id();
+        self.settings_button
+            .signals()
+            .mouse_entered()
+            .connect(move || {
+                if let Ok(mut menu) = Gd::<MainMenu>::try_from_instance_id(instance_id) {
+                    menu.bind_mut().settings_button.grab_focus();
+                }
+            });
         let instance_id = self.base().instance_id();
         self.quit_button.signals().mouse_entered().connect(move || {
             if let Ok(mut menu) = Gd::<MainMenu>::try_from_instance_id(instance_id) {
@@ -63,6 +90,14 @@ impl MainMenu {
         self.base()
             .get_tree()
             .change_scene_to_packed(&*self.game_scene);
+    }
+
+    fn open_settings(&mut self) {
+        self.settings_panel.bind_mut().open();
+    }
+
+    fn settings_closed(&mut self) {
+        self.settings_button.grab_focus();
     }
 
     fn on_quit_pressed(&mut self) {

@@ -474,3 +474,255 @@ layout_mode = 2
 theme_override_styles/hover = SubResource("StyleBox_button_hover")
 theme_override_styles/focus = SubResource("StyleBox_button_hover")
 text = "MAIN MENU"
+
+[node name="PauseScreen" type="PauseScreen" parent="UI" unique_id=679850062 node_paths=PackedStringArray("resume_button", "settings_button", "menu_button", "settings_panel")]
+resume_button = NodePath("Center/Panel/VBox/Resume")
+settings_button = NodePath("Center/Panel/VBox/Settings")
+menu_button = NodePath("Center/Panel/VBox/Menu")
+settings_panel = NodePath("SettingsPanel")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_pixel")
+
+[node name="Dim" type="ColorRect" parent="UI/PauseScreen" unique_id=679850063]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Center" type="CenterContainer" parent="UI/PauseScreen" unique_id=679850064]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="UI/PauseScreen/Center" unique_id=679850065]
+custom_minimum_size = Vector2(180, 112)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/PauseScreen/Center/Panel" unique_id=679850066]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 172.0
+offset_bottom = 104.0
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="UI/PauseScreen/Center/Panel/VBox" unique_id=679850067]
+layout_mode = 2
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="UI/PauseScreen/Center/Panel/VBox" unique_id=679850068]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "RESUME"
+
+[node name="Settings" type="Button" parent="UI/PauseScreen/Center/Panel/VBox" unique_id=679850069]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "SETTINGS"
+
+[node name="Menu" type="Button" parent="UI/PauseScreen/Center/Panel/VBox" unique_id=679850070]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "MAIN MENU"
+
+[node name="SettingsPanel" type="SettingsPanel" parent="UI/PauseScreen" unique_id=679850071 node_paths=PackedStringArray("screen_shake_toggle", "music_slider", "sfx_slider", "music_value", "sfx_value", "back_button")]
+screen_shake_toggle = NodePath("Center/Panel/VBox/ScreenShakeRow/ScreenShake")
+music_slider = NodePath("Center/Panel/VBox/MusicRow/MusicSlider")
+sfx_slider = NodePath("Center/Panel/VBox/SfxRow/SfxSlider")
+music_value = NodePath("Center/Panel/VBox/MusicRow/MusicValue")
+sfx_value = NodePath("Center/Panel/VBox/SfxRow/SfxValue")
+back_button = NodePath("Center/Panel/VBox/Back")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_pixel")
+
+[node name="Dim" type="ColorRect" parent="UI/PauseScreen/SettingsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Center" type="CenterContainer" parent="UI/PauseScreen/SettingsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="UI/PauseScreen/SettingsPanel/Center"]
+custom_minimum_size = Vector2(450, 250)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 438.0
+offset_bottom = 242.0
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+layout_mode = 2
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="ScreenShakeRow" type="HBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/ScreenShakeRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "SCREEN SHAKE"
+
+[node name="ScreenShake" type="Button" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/ScreenShakeRow"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ON"
+
+[node name="MusicRow" type="HBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="MusicLabel" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/MusicRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "MUSIC"
+
+[node name="MusicSlider" type="HSlider" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/MusicRow"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 0.5
+
+[node name="MusicValue" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/MusicRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "50%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="SfxLabel" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/SfxRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "SFX"
+
+[node name="SfxSlider" type="HSlider" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/SfxRow"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 0.5
+
+[node name="SfxValue" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/SfxRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "50%"
+horizontal_alignment = 2
+
+[node name="Credits" type="HBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Developers" type="VBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Header" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/Developers"]
+layout_mode = 2
+text = "CREDITS"
+horizontal_alignment = 1
+
+[node name="Uami" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/Developers"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Uami - Developer"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Loafylies" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/Developers"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Loafylies - Character Artist"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ExternalAssets" type="VBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Header" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+layout_mode = 2
+text = "EXTERNAL ASSETS"
+horizontal_alignment = 1
+
+[node name="Champi" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Champi_S - Tileset"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Helton" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Helton Yan - Sound Effects"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BDragon" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "BDragon1727 - Weapon Effects"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Clockwork" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Clockwork Raven - Icons"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Doranarasi" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "doranarasi - Music"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Back" type="Button" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+text = "BACK"
