@@ -1,9 +1,8 @@
-[gd_resource type="PassiveData" format=3]
+[gd_resource type="PassiveData" format=3 uid="uid://bep5le1woy1bb"]
 
 [resource]
 id = &"storage_upgrade"
-display_name = "Storage Upgrade"
+display_name = "Expand Weapon Area"
 description = "+10% weapon area"
 stat = 2
 per_level = 0.1
-weight = 40

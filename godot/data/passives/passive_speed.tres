@@ -1,9 +1,8 @@
-[gd_resource type="PassiveData" format=3]
+[gd_resource type="PassiveData" format=3 uid="uid://baen8c340rgd8"]
 
 [resource]
 id = &"five_g"
-display_name = "5G"
+display_name = "Increase Movement Speed"
 description = "+8% movement speed"
 stat = 3
 per_level = 0.08
-weight = 40

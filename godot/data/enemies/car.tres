@@ -1,0 +1,20 @@
+[gd_resource type="EnemyData" format=3]
+
+[resource]
+id = &"car"
+display_name = "Car"
+max_hp = 600.0
+speed = 90.0
+contact_damage = 6.0
+half_width = 24.0
+honey_value = 150
+knockback_resist = 0.8
+tier = 1
+behavior = 1
+enter_speed = 90.0
+stage_distance = 150.0
+rev_time = 1.0
+dash_speed = 380.0
+dash_distance = 340.0
+dash_damage = 30.0
+turn_pause = 0.4

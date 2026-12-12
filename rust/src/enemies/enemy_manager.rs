@@ -3,8 +3,8 @@ use godot::global::{randf_range, randi_range};
 use godot::prelude::*;
 
 use crate::core::autoload;
-use crate::data::enemy_data::EnemyData;
-use crate::enemies::enemy::Enemy;
+use crate::data::enemy_data::{EnemyData, EnemyTier};
+use crate::enemies::enemy::{AttackBox, Enemy};
 use crate::world::player::Player;
 
 /// Group that lets weapons find the manager without a hard-wired path.
@@ -78,7 +78,8 @@ impl EnemyManager {
             return false;
         };
 
-        let y_offset = randf_range(0.0, 3.0) as f32;
+        let y_jitter = data.bind().y_jitter.max(0.0);
+        let y_offset = randf_range(-(y_jitter as f64), y_jitter as f64) as f32;
         enemy
             .bind_mut()
             .setup(data, x, y_offset, hp_multiplier, damage_multiplier);
@@ -266,6 +267,16 @@ impl EnemyManager {
         self.enemies.len() as i32
     }
 
+    pub fn count_tier(&self, tier: EnemyTier) -> i32 {
+        self.enemies
+            .iter()
+            .filter(|enemy| {
+                let enemy = enemy.bind();
+                !enemy.is_dead() && enemy.get_tier() == tier
+            })
+            .count() as i32
+    }
+
     #[func]
     pub fn get_side_counts(&self, player_x: f32) -> Vector2i {
         let mut left = 0;
@@ -295,8 +306,22 @@ impl INode2D for EnemyManager {
             (player.get_x(), player.get_facing(), player.half_width)
         };
 
+        let mut attack_boxes = Vec::<AttackBox>::new();
         for enemy in self.enemies.iter_mut() {
-            enemy.bind_mut().tick(delta, player_x, player_facing);
+            enemy
+                .bind_mut()
+                .tick(delta, player_x, player_facing, &mut attack_boxes);
+        }
+
+        for attack in attack_boxes {
+            let (x1, x2) = if attack.x1 <= attack.x2 {
+                (attack.x1, attack.x2)
+            } else {
+                (attack.x2, attack.x1)
+            };
+            if player_x + player_half_width >= x1 && player_x - player_half_width <= x2 {
+                self.player.bind_mut().take_damage(attack.damage);
+            }
         }
 
         // Contact. The player's i-frames decide whether a hit actually lands.
@@ -307,7 +332,7 @@ impl INode2D for EnemyManager {
                     enemy.is_dead(),
                     enemy.get_x(),
                     enemy.get_half_width(),
-                    enemy.get_contact_damage(),
+                    enemy.current_contact_damage(),
                 )
             };
 
@@ -321,7 +346,9 @@ impl INode2D for EnemyManager {
             .enemies
             .iter()
             .filter(|enemy| {
-                !enemy.bind().is_dead() && (enemy.bind().get_x() - player_x).abs() > 800.0
+                !enemy.bind().is_dead()
+                    && enemy.bind().get_tier() == EnemyTier::Normal
+                    && (enemy.bind().get_x() - player_x).abs() > 800.0
             })
             .cloned()
             .collect();
@@ -354,6 +381,10 @@ impl EnemyManager {
         autoload::run_state(&self.base()).bind_mut().register_kill();
 
         if let Some(data) = data {
+            let tier = data.bind().tier;
+            if matches!(tier, EnemyTier::MiniBoss | EnemyTier::Boss) {
+                self.player.bind_mut().heal_full();
+            }
             autoload::events(&self.base())
                 .signals()
                 .enemy_died()

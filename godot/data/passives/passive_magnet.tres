@@ -1,9 +1,8 @@
-[gd_resource type="PassiveData" format=3]
+[gd_resource type="PassiveData" format=3 uid="uid://djy3jthtc51er"]
 
 [resource]
 id = &"magsafe"
-display_name = "MagSafe"
+display_name = "Increase EXP Pickup"
 description = "+20% pickup range"
 stat = 4
 per_level = 0.2
-weight = 40

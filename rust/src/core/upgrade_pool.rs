@@ -288,7 +288,12 @@ fn weapon_icon(data: &WeaponData) -> Option<Gd<Texture2D>> {
     }
 
     let frames = (*data.sprite_frames).clone();
-    frames.get_frame_texture(&data.anim, 0)
+    let icon_animation = if data.id == StringName::from("beam") {
+        StringName::from("head")
+    } else {
+        data.anim.clone()
+    };
+    frames.get_frame_texture(&icon_animation, 0)
 }
 
 fn description_or(value: &GString, fallback: &str) -> String {

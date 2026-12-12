@@ -3,8 +3,16 @@
 [ext_resource type="Texture2D" uid="uid://4vdg4mc1vm0m" path="res://scenes/characters/player/placeholder.tres" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://by4xkboum2wsq" path="res://scenes/characters/enemies/enemy.tscn" id="1_sugp2"]
 [ext_resource type="PackedScene" uid="uid://cqvckriq1u58j" path="res://scenes/pickups/pickup.tscn" id="1_tbgi4"]
+[ext_resource type="EnemyData" path="res://data/enemies/mouse.tres" id="2_choun"]
 [ext_resource type="EnemyData" uid="uid://b1uy1wq7qdca8" path="res://data/enemies/gummy_bear.tres" id="2_jyhfs"]
+[ext_resource type="EnemyData" path="res://data/enemies/big_bear.tres" id="3_ya4ey"]
+[ext_resource type="EnemyData" path="res://data/enemies/car.tres" id="4_eb6dy"]
+[ext_resource type="EnemyData" path="res://data/enemies/boss_human.tres" id="5_trceg"]
 [ext_resource type="PackedScene" uid="uid://j4td3rcauc7f" path="res://scenes/weapons/weapon.tscn" id="5_weapon"]
+[ext_resource type="FontFile" uid="uid://chu41cqokvtyd" path="res://assets/fonts/PixelPurl.ttf" id="6_pixel_font"]
+
+[sub_resource type="Theme" id="Theme_pixel"]
+default_font = ExtResource("6_pixel_font")
 
 [node name="Main" type="Node" unique_id=1278734652]
 
@@ -14,7 +22,9 @@ manager = NodePath("Lane/EnemyManager")
 [node name="SpawnDirector" type="SpawnDirector" parent="World" unique_id=345362561 node_paths=PackedStringArray("manager", "player")]
 manager = NodePath("../Lane/EnemyManager")
 player = NodePath("../Lane/Player")
-roster = Array[EnemyData]([ExtResource("2_jyhfs")])
+roster = Array[EnemyData]([ExtResource("2_jyhfs"), ExtResource("2_choun"), ExtResource("3_ya4ey")])
+car_data = ExtResource("4_eb6dy")
+boss_data = ExtResource("5_trceg")
 
 [node name="Lane" type="Node2D" parent="World" unique_id=1578168164]
 position = Vector2(0, 135)
@@ -63,6 +73,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_pixel")
 
 [node name="XPBar" type="ProgressBar" parent="UI/Hud" unique_id=1086487193]
 layout_mode = 1
@@ -138,6 +149,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_pixel")
 
 [node name="Dim" type="ColorRect" parent="UI/LevelUpScreen" unique_id=1623445184]
 layout_mode = 1

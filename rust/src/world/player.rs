@@ -87,6 +87,20 @@ impl Player {
             events.signals().player_died().emit();
         }
     }
+
+    /// Encounter rewards restore the player completely without reviving them.
+    pub fn heal_full(&mut self) {
+        if self.dead {
+            return;
+        }
+        self.current_hp = self.effective_max_hp;
+        self.iframes = 0.0;
+        self.sprite.set_modulate(Color::WHITE);
+        autoload::events(&self.base())
+            .signals()
+            .player_hurt()
+            .emit(self.current_hp, self.effective_max_hp);
+    }
 }
 
 #[godot_api]
