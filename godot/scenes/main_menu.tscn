@@ -61,13 +61,13 @@ horizontal_alignment = 1
 [node name="PlayButton" type="Button" parent="Center/VBoxContainer" unique_id=168466519]
 custom_minimum_size = Vector2(180, 28)
 layout_mode = 2
-text = "PLAY"
 theme_override_styles/hover = SubResource("StyleBox_button_hover")
 theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "PLAY"
 
 [node name="QuitButton" type="Button" parent="Center/VBoxContainer" unique_id=1741801780]
 custom_minimum_size = Vector2(180, 28)
 layout_mode = 2
-text = "QUIT"
 theme_override_styles/hover = SubResource("StyleBox_button_hover")
 theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "QUIT"

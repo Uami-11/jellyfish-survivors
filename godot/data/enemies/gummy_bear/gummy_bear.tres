@@ -1,6 +1,6 @@
 [gd_resource type="EnemyData" format=3 uid="uid://b1uy1wq7qdca8"]
 
-[ext_resource type="Texture2D" uid="uid://biua53say6l7n" path="res://assets/sprites/placeholder_bear/bear.png" id="1_wwpcj"]
+[ext_resource type="SpriteFrames" uid="uid://bpwp0n5ihbedp" path="res://data/enemies/gummy_bear/gummy_bear_frames.tres" id="1_gtj7g"]
 
 [resource]
 id = &"gummy_bear"
@@ -10,4 +10,4 @@ speed = 35.0
 contact_damage = 10.0
 half_width = 16.0
 honey_value = 10
-texture = ExtResource("1_wwpcj")
+sprite_frames = ExtResource("1_gtj7g")

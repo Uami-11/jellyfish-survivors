@@ -1,0 +1,14 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://bpwp0n5ihbedp"]
+
+[ext_resource type="Texture2D" uid="uid://b702i5dq3mkn7" path="res://assets/sprites/baibhav/The assets/Some gummy bear.png" id="1_5ebb6"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_5ebb6")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]

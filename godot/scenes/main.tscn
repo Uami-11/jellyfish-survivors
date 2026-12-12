@@ -1,16 +1,16 @@
 [gd_scene format=3 uid="uid://bt7qhllssu0vv"]
 
-[ext_resource type="Texture2D" uid="uid://4vdg4mc1vm0m" path="res://scenes/characters/player/placeholder.tres" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://by4xkboum2wsq" path="res://scenes/characters/enemies/enemy.tscn" id="1_sugp2"]
 [ext_resource type="PackedScene" uid="uid://cqvckriq1u58j" path="res://scenes/pickups/pickup.tscn" id="1_tbgi4"]
 [ext_resource type="TileSet" uid="uid://dboau6nhjuw0i" path="res://data/tilemap/tileset.tres" id="1_ya4ey"]
-[ext_resource type="EnemyData" uid="uid://yvrdex6u7hj7" path="res://data/enemies/mouse.tres" id="2_choun"]
-[ext_resource type="EnemyData" uid="uid://b1uy1wq7qdca8" path="res://data/enemies/gummy_bear.tres" id="2_jyhfs"]
-[ext_resource type="EnemyData" uid="uid://bfq8wlh14r0p2" path="res://data/enemies/big_bear.tres" id="3_ya4ey"]
-[ext_resource type="EnemyData" uid="uid://bad8tahnfmkbw" path="res://data/enemies/car.tres" id="4_eb6dy"]
-[ext_resource type="EnemyData" uid="uid://bwdshr8nwhulw" path="res://data/enemies/boss_human.tres" id="5_trceg"]
+[ext_resource type="EnemyData" uid="uid://yvrdex6u7hj7" path="res://data/enemies/mouse/mouse.tres" id="2_choun"]
+[ext_resource type="EnemyData" uid="uid://b1uy1wq7qdca8" path="res://data/enemies/gummy_bear/gummy_bear.tres" id="2_jyhfs"]
+[ext_resource type="EnemyData" uid="uid://bfq8wlh14r0p2" path="res://data/enemies/big_bear/big_bear.tres" id="3_ya4ey"]
+[ext_resource type="EnemyData" uid="uid://bad8tahnfmkbw" path="res://data/enemies/car/car.tres" id="4_eb6dy"]
+[ext_resource type="EnemyData" uid="uid://bwdshr8nwhulw" path="res://data/enemies/boss_human/boss_human.tres" id="5_trceg"]
 [ext_resource type="PackedScene" uid="uid://j4td3rcauc7f" path="res://scenes/weapons/weapon.tscn" id="5_weapon"]
 [ext_resource type="FontFile" uid="uid://chu41cqokvtyd" path="res://assets/fonts/PixelPurl.ttf" id="6_pixel_font"]
+[ext_resource type="SpriteFrames" path="res://scenes/characters/player/player_frames.tres" id="7_player_frames"]
 
 [sub_resource type="Theme" id="Theme_pixel"]
 default_font = ExtResource("6_pixel_font")
@@ -29,9 +29,8 @@ corner_radius_bottom_left = 2
 
 [node name="Main" type="Node" unique_id=1278734652]
 
-[node name="World" type="GameWorld" parent="." unique_id=916172541 node_paths=PackedStringArray("manager", "damage_numbers")]
+[node name="World" type="GameWorld" parent="." unique_id=916172541 node_paths=PackedStringArray("manager")]
 manager = NodePath("Lane/EnemyManager")
-damage_numbers = NodePath("Lane/DamageNumbers")
 
 [node name="SpawnDirector" type="SpawnDirector" parent="World" unique_id=345362561 node_paths=PackedStringArray("manager", "player")]
 manager = NodePath("../Lane/EnemyManager")
@@ -71,18 +70,14 @@ enemy_data = ExtResource("2_jyhfs")
 [node name="Player" type="Player" parent="World/Lane" unique_id=261760110 node_paths=PackedStringArray("sprite")]
 sprite = NodePath("Sprite2D")
 
-[node name="Sprite2D" type="Sprite2D" parent="World/Lane/Player" unique_id=533388957]
-texture = ExtResource("1_o5qli")
+[node name="Sprite2D" type="AnimatedSprite2D" parent="World/Lane/Player" unique_id=533388957]
+sprite_frames = ExtResource("7_player_frames")
+animation = &"idle"
 
 [node name="Weapons" type="WeaponHolder" parent="World/Lane/Player" unique_id=545574515 node_paths=PackedStringArray("player")]
 weapon_scene = ExtResource("5_weapon")
 player = NodePath("..")
 position = Vector2(16, 16)
-
-[node name="DamageNumbers" type="DamageNumbers" parent="World/Lane" unique_id=261760111]
-font = ExtResource("6_pixel_font")
-z_index = 50
-texture_filter = 1
 
 [node name="Camera2D" type="FollowCamera" parent="World" unique_id=2020465221 node_paths=PackedStringArray("player")]
 lead_distance = 0.0

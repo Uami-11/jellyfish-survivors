@@ -39,6 +39,13 @@ pub struct AudioDirector {
     music_players: Vec<Gd<AudioStreamPlayer>>,
     current_music: String,
     current_music_volume: f32,
+    previous_music_volume: f32,
+    #[init(val = 0)]
+    music_active_slot: i32,
+    #[init(val = 0)]
+    music_previous_slot: i32,
+    #[init(val = false)]
+    has_previous_music: bool,
     music_fade_remaining: f32,
     music_fade_total: f32,
     music_fade_in: bool,
@@ -147,7 +154,7 @@ impl AudioDirector {
             });
         }
 
-        for _ in 0..2 {
+        for _ in 0..4 {
             let mut player = AudioStreamPlayer::new_alloc();
             player.set_bus(&StringName::from("Music"));
             player.set_volume_db(-80.0);
@@ -181,6 +188,7 @@ impl AudioDirector {
             EnemyTier::MiniBoss => "miniboss_die",
             EnemyTier::Boss => {
                 self.on_music_intensity(0.0, 0.5);
+                self.play_music(&StringName::from("world"), 0.75);
                 "boss_die"
             }
         };
@@ -212,7 +220,7 @@ impl AudioDirector {
 
     fn on_boss_spawned(&mut self) {
         self.request_sfx("boss_warning");
-        self.on_music_intensity(1.0, 1.0);
+        self.play_music(&StringName::from("boss"), 1.0);
     }
 
     fn request_sfx(&mut self, id: &str) {
@@ -319,14 +327,27 @@ impl AudioDirector {
             return;
         };
 
-        for player in &mut self.music_players {
-            player.stop();
-            player.set_volume_db(-80.0);
+        let new_slot = if self.current_music.is_empty() {
+            self.music_active_slot
+        } else if self.music_active_slot == 0 {
+            2
+        } else {
+            0
+        };
+        let old_slot = self.music_active_slot;
+        self.music_previous_slot = old_slot;
+        self.has_previous_music = !self.current_music.is_empty();
+        self.previous_music_volume = self.current_music_volume;
+
+        for index in new_slot..new_slot + 2 {
+            self.music_players[index as usize].stop();
+            self.music_players[index as usize].set_volume_db(-80.0);
         }
         for (index, stream) in entry.bind().layers.iter_shared().enumerate().take(2) {
-            self.music_players[index].set_stream(&stream);
-            self.music_players[index].play();
+            self.music_players[new_slot as usize + index].set_stream(&stream);
+            self.music_players[new_slot as usize + index].play();
         }
+        self.music_active_slot = new_slot;
         self.current_music = key;
         self.current_music_volume = entry.bind().volume_db;
         self.music_fade_total = fade.max(0.0);
@@ -353,21 +374,37 @@ impl AudioDirector {
             for player in &mut self.music_players {
                 player.stop();
             }
+        } else if self.music_fade_remaining <= 0.0 {
+            if self.has_previous_music {
+                for index in self.music_previous_slot..self.music_previous_slot + 2 {
+                    self.music_players[index as usize].stop();
+                }
+                self.has_previous_music = false;
+            }
         }
     }
 
     fn set_music_volumes(&mut self, progress: f32) {
-        if let Some(player) = self.music_players.first_mut() {
-            let fade_db = if progress <= 0.001 {
-                -80.0
-            } else {
-                progress.clamp(0.0, 1.0).log10() * 20.0
-            };
-            player.set_volume_db(self.current_music_volume + fade_db);
-        }
-        if let Some(player) = self.music_players.get_mut(1) {
-            let layer = -80.0 + 80.0 * self.intensity;
-            player.set_volume_db(layer);
+        let fade_db = if progress <= 0.001 {
+            -80.0
+        } else {
+            progress.clamp(0.0, 1.0).log10() * 20.0
+        };
+        let old_progress = (1.0 - progress).clamp(0.0, 1.0);
+        let old_fade_db = if old_progress <= 0.001 {
+            -80.0
+        } else {
+            old_progress.log10() * 20.0
+        };
+        let current = self.music_active_slot as usize;
+        self.music_players[current].set_volume_db(self.current_music_volume + fade_db);
+        self.music_players[current + 1].set_volume_db(-80.0 + 80.0 * self.intensity + fade_db);
+
+        if self.has_previous_music {
+            let previous = self.music_previous_slot as usize;
+            self.music_players[previous].set_volume_db(self.previous_music_volume + old_fade_db);
+            self.music_players[previous + 1]
+                .set_volume_db(-80.0 + 80.0 * self.intensity + old_fade_db);
         }
     }
 

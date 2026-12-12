@@ -4,7 +4,6 @@ use godot::prelude::*;
 
 use crate::core::autoload;
 use crate::enemies::enemy_manager::EnemyManager;
-use crate::world::damage_numbers::DamageNumbers;
 
 /// Top-level gameplay glue. Later steps hang waves and meta flow off this.
 #[derive(GodotClass)]
@@ -15,9 +14,6 @@ pub struct GameWorld {
     /// Assign the EnemyManager node in the inspector.
     #[export]
     manager: OnEditor<Gd<EnemyManager>>,
-
-    #[export]
-    damage_numbers: OnEditor<Gd<DamageNumbers>>,
 
     #[init(val = false)]
     game_over: bool,
@@ -39,7 +35,7 @@ impl INode2D for GameWorld {
         autoload::events(&self.base())
             .signals()
             .music_requested()
-            .emit(&StringName::from("game"), 0.75);
+            .emit(&StringName::from("world"), 0.75);
 
         let starter = {
             let pool = autoload::upgrade_pool(&self.base());
@@ -120,13 +116,6 @@ impl GameWorld {
                 .signals()
                 .shake_requested()
                 .emit(4.0, 0.4);
-            self.damage_numbers
-                .bind_mut()
-                .spawn_debug_number(self.manager.bind().nearest_x(0.0).unwrap_or(0.0), 10.0);
-            self.damage_numbers.bind_mut().spawn_debug_number(0.0, 35.0);
-            self.damage_numbers
-                .bind_mut()
-                .spawn_debug_number(0.0, 100.0);
         }
 
         if input.is_action_just_pressed("debug_sfx") {

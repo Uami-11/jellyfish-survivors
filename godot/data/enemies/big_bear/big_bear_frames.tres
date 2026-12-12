@@ -1,0 +1,18 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://s4c4c2pqiaos"]
+
+[ext_resource type="Texture2D" uid="uid://dl3o3acaf7wcj" path="res://assets/sprites/baibhav/The assets/We bare bears.png" id="1_w657m"]
+[ext_resource type="Texture2D" uid="uid://l1syclo8xitk" path="res://assets/sprites/baibhav/The assets/We bare bears2.png" id="2_ldrlg"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_w657m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_ldrlg")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 1.0
+}]

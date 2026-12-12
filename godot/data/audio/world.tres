@@ -1,0 +1,7 @@
+[gd_resource type="MusicEntry" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/music/world.ogg" id="1_world"]
+
+[resource]
+id = &"world"
+layers = Array[AudioStream]([ExtResource("1_world")])

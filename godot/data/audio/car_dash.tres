@@ -1,4 +1,7 @@
-[gd_resource type="SfxEntry" format=3]
+[gd_resource type="SfxEntry" format=3 uid="uid://73y6sapxgdd1"]
+
+[ext_resource type="AudioStream" uid="uid://djya03cvsf7q2" path="res://assets/audio/sfx/car_dash.wav" id="1_donlr"]
 
 [resource]
 id = &"car_dash"
+streams = Array[AudioStream]([ExtResource("1_donlr")])

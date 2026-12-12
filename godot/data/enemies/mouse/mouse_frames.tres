@@ -1,0 +1,22 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cv8240svxnemh"]
+
+[ext_resource type="Texture2D" uid="uid://bdb5hixkih1ot" path="res://assets/sprites/baibhav/The assets/CuteBoi.png" id="1_5d1do"]
+[ext_resource type="Texture2D" uid="uid://wjqdiulpfkrl" path="res://assets/sprites/baibhav/The assets/CuteBoi3.png" id="2_8n542"]
+[ext_resource type="Texture2D" uid="uid://ubhexh0hbern" path="res://assets/sprites/baibhav/The assets/CuteBoi2.png" id="3_hy31g"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_5d1do")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_8n542")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_hy31g")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]

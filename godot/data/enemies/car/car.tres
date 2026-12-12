@@ -1,5 +1,7 @@
 [gd_resource type="EnemyData" format=3 uid="uid://bad8tahnfmkbw"]
 
+[ext_resource type="SpriteFrames" uid="uid://d01nmqfogddu3" path="res://data/enemies/car/car_frames.tres" id="1_c4q50"]
+
 [resource]
 id = &"car"
 display_name = "Car"
@@ -8,6 +10,8 @@ speed = 90.0
 contact_damage = 6.0
 half_width = 24.0
 honey_value = 150
+sprite_frames = ExtResource("1_c4q50")
+anim_fps = 10.0
 behavior = 1
 tier = 1
 knockback_resist = 0.8

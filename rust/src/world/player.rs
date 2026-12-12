@@ -1,4 +1,4 @@
-use godot::classes::{Input, Node2D, Sprite2D};
+use godot::classes::{AnimatedSprite2D, Input, Node2D};
 use godot::prelude::*;
 
 use crate::core::autoload;
@@ -41,7 +41,19 @@ pub struct Player {
     dead: bool,
 
     #[export]
-    sprite: OnEditor<Gd<Sprite2D>>,
+    sprite: OnEditor<Gd<AnimatedSprite2D>>,
+
+    #[export]
+    #[init(val = 28.0)]
+    health_bar_width: f32,
+
+    #[export]
+    #[init(val = 2.0)]
+    health_bar_height: f32,
+
+    #[export]
+    #[init(val = -24.0)]
+    health_bar_y: f32,
 }
 
 #[godot_api]
@@ -74,6 +86,7 @@ impl Player {
 
         self.current_hp = (self.current_hp - amount).max(0.0);
         self.iframes = IFRAME_DURATION;
+        self.base_mut().queue_redraw();
 
         let events = autoload::events(&self.base());
         events
@@ -96,6 +109,7 @@ impl Player {
         self.current_hp = self.effective_max_hp;
         self.iframes = 0.0;
         self.sprite.set_modulate(Color::WHITE);
+        self.base_mut().queue_redraw();
         autoload::events(&self.base())
             .signals()
             .player_hurt()
@@ -109,6 +123,9 @@ impl INode2D for Player {
         self.effective_max_hp = self.max_hp;
         self.current_hp = self.effective_max_hp;
         self.apply_facing();
+        self.set_animation("idle");
+        self.sprite.play();
+        self.base_mut().queue_redraw();
 
         let instance_id = self.base().instance_id();
         autoload::events(&self.base())
@@ -119,6 +136,25 @@ impl INode2D for Player {
                     player.bind_mut().on_loadout_changed();
                 }
             });
+    }
+
+    fn draw(&mut self) {
+        let width = self.health_bar_width.max(1.0);
+        let height = self.health_bar_height.max(1.0);
+        let ratio = (self.current_hp / self.effective_max_hp.max(0.001)).clamp(0.0, 1.0);
+        let x = -width * 0.5;
+        let y = self.health_bar_y;
+
+        self.base_mut().draw_rect(
+            Rect2::new(Vector2::new(x, y), Vector2::new(width, height)),
+            Color::from_rgba(0.05, 0.08, 0.05, 0.95),
+        );
+        if ratio > 0.0 {
+            self.base_mut().draw_rect(
+                Rect2::new(Vector2::new(x, y), Vector2::new(width * ratio, height)),
+                Color::from_rgba(0.15, 0.9, 0.25, 1.0),
+            );
+        }
     }
 
     fn process(&mut self, delta: f64) {
@@ -138,9 +174,14 @@ impl INode2D for Player {
                 let mut pos = self.base().get_position();
                 pos.x += axis * self.move_speed * speed * delta as f32;
                 self.base_mut().set_position(pos);
+                self.set_animation("walk");
+            } else {
+                self.set_animation("idle");
             }
 
             self.apply_facing();
+        } else {
+            self.set_animation("idle");
         }
 
         self.tick_iframes(delta);
@@ -148,6 +189,16 @@ impl INode2D for Player {
 }
 
 impl Player {
+    fn set_animation(&mut self, name: &str) {
+        let animation = StringName::from(name);
+        if self.sprite.get_animation() != animation {
+            self.sprite.set_animation(&animation);
+            self.sprite.play();
+        } else if !self.sprite.is_playing() {
+            self.sprite.play();
+        }
+    }
+
     /// Max-HP passives raise the cap and heal by the increase, so a Max HP
     /// pick is never a dead card.
     fn on_loadout_changed(&mut self) {
@@ -158,6 +209,7 @@ impl Player {
 
         if !self.dead && difference != 0.0 {
             self.current_hp = (self.current_hp + difference).clamp(0.0, self.effective_max_hp);
+            self.base_mut().queue_redraw();
         }
     }
 
