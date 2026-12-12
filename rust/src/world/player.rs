@@ -1,4 +1,6 @@
-use godot::classes::{AnimatedSprite2D, Input, Node2D};
+use godot::classes::{
+    AnimatedSprite2D, Area2D, CollisionShape2D, IArea2D, Input, RectangleShape2D,
+};
 use godot::prelude::*;
 
 use crate::core::autoload;
@@ -8,9 +10,9 @@ const IFRAME_DURATION: f32 = 0.5;
 
 /// The player is a single point on the lane's x axis.
 #[derive(GodotClass)]
-#[class(init, base=Node2D)]
+#[class(init, base=Area2D)]
 pub struct Player {
-    base: Base<Node2D>,
+    base: Base<Area2D>,
 
     #[export]
     #[init(val = 220.0)]
@@ -42,6 +44,11 @@ pub struct Player {
 
     #[export]
     sprite: OnEditor<Gd<AnimatedSprite2D>>,
+
+    /// The visual collision shape is also the source of truth for the
+    /// player's horizontal hitbox used by the 1D collision checks.
+    #[export]
+    hitbox: OnEditor<Gd<CollisionShape2D>>,
 
     #[export]
     #[init(val = 28.0)]
@@ -118,10 +125,11 @@ impl Player {
 }
 
 #[godot_api]
-impl INode2D for Player {
+impl IArea2D for Player {
     fn ready(&mut self) {
         self.effective_max_hp = self.max_hp;
         self.current_hp = self.effective_max_hp;
+        self.update_hitbox_width();
         self.apply_facing();
         self.set_animation("idle");
         self.sprite.play();
@@ -189,6 +197,21 @@ impl INode2D for Player {
 }
 
 impl Player {
+    fn update_hitbox_width(&mut self) {
+        let Some(shape) = self.hitbox.get_shape() else {
+            godot_error!("Player: hitbox has no shape; using half_width fallback");
+            return;
+        };
+
+        let Ok(rectangle) = shape.try_cast::<RectangleShape2D>() else {
+            godot_error!("Player: hitbox must use a RectangleShape2D; using half_width fallback");
+            return;
+        };
+
+        let scale = self.hitbox.get_global_transform().scale().x.abs();
+        self.half_width = rectangle.get_size().x * scale * 0.5;
+    }
+
     fn set_animation(&mut self, name: &str) {
         let animation = StringName::from(name);
         if self.sprite.get_animation() != animation {

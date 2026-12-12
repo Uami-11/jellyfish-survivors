@@ -1,10 +1,12 @@
 [gd_resource type="WeaponData" format=3 uid="uid://c4qar2y6k1v7m"]
 
+[ext_resource type="Texture2D" uid="uid://b5vhnmj5oedd5" path="res://assets/sprites/attacks/pulse.png" id="1_b0p1q"]
 [ext_resource type="SpriteFrames" uid="uid://cdi3hpl17pefu" path="res://data/weapons/purple_spiky_burst/purple_spiky_burst_frames.tres" id="1_p9r2y"]
 
 [resource]
 id = &"purple_spiky_burst"
 display_name = "Purple Spiky Burst"
+icon = ExtResource("1_b0p1q")
 archetype = 4
 aim = 4
 base_damage = 9.0

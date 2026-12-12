@@ -10,7 +10,10 @@
 [ext_resource type="EnemyData" uid="uid://bwdshr8nwhulw" path="res://data/enemies/boss_human/boss_human.tres" id="5_trceg"]
 [ext_resource type="PackedScene" uid="uid://j4td3rcauc7f" path="res://scenes/weapons/weapon.tscn" id="5_weapon"]
 [ext_resource type="FontFile" uid="uid://chu41cqokvtyd" path="res://assets/fonts/PixelPurl.ttf" id="6_pixel_font"]
-[ext_resource type="SpriteFrames" path="res://scenes/characters/player/player_frames.tres" id="7_player_frames"]
+[ext_resource type="SpriteFrames" uid="uid://b3heyfu7r216y" path="res://scenes/characters/player/player_frames.tres" id="7_player_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ya4ey"]
+size = Vector2(6.5, 20)
 
 [sub_resource type="Theme" id="Theme_pixel"]
 default_font = ExtResource("6_pixel_font")
@@ -67,8 +70,9 @@ player = NodePath("../Player")
 enemy_scene = ExtResource("1_sugp2")
 enemy_data = ExtResource("2_jyhfs")
 
-[node name="Player" type="Player" parent="World/Lane" unique_id=261760110 node_paths=PackedStringArray("sprite")]
+[node name="Player" type="Player" parent="World/Lane" unique_id=261760110 node_paths=PackedStringArray("sprite", "hitbox")]
 sprite = NodePath("Sprite2D")
+hitbox = NodePath("CollisionShape2D")
 
 [node name="Sprite2D" type="AnimatedSprite2D" parent="World/Lane/Player" unique_id=533388957]
 sprite_frames = ExtResource("7_player_frames")
@@ -78,6 +82,10 @@ animation = &"idle"
 weapon_scene = ExtResource("5_weapon")
 player = NodePath("..")
 position = Vector2(16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Lane/Player" unique_id=610548686]
+position = Vector2(-2, 6)
+shape = SubResource("RectangleShape2D_ya4ey")
 
 [node name="Camera2D" type="FollowCamera" parent="World" unique_id=2020465221 node_paths=PackedStringArray("player")]
 lead_distance = 0.0
