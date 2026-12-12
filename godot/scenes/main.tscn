@@ -42,6 +42,7 @@ foreground_layer = NodePath("../WorldBorder")
 [node name="Projectiles" type="Node2D" parent="World/Lane" unique_id=1504310939 groups=["projectile_layer"]]
 
 [node name="WorldBorder" type="TileMapLayer" parent="World/Lane" unique_id=39480319]
+position = Vector2(0, -16)
 z_index = 10
 tile_set = ExtResource("1_ya4ey")
 
