@@ -3,11 +3,12 @@
 [ext_resource type="Texture2D" uid="uid://4vdg4mc1vm0m" path="res://scenes/characters/player/placeholder.tres" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://by4xkboum2wsq" path="res://scenes/characters/enemies/enemy.tscn" id="1_sugp2"]
 [ext_resource type="PackedScene" uid="uid://cqvckriq1u58j" path="res://scenes/pickups/pickup.tscn" id="1_tbgi4"]
-[ext_resource type="EnemyData" path="res://data/enemies/mouse.tres" id="2_choun"]
+[ext_resource type="TileSet" uid="uid://dboau6nhjuw0i" path="res://data/tilemap/tileset.tres" id="1_ya4ey"]
+[ext_resource type="EnemyData" uid="uid://yvrdex6u7hj7" path="res://data/enemies/mouse.tres" id="2_choun"]
 [ext_resource type="EnemyData" uid="uid://b1uy1wq7qdca8" path="res://data/enemies/gummy_bear.tres" id="2_jyhfs"]
-[ext_resource type="EnemyData" path="res://data/enemies/big_bear.tres" id="3_ya4ey"]
-[ext_resource type="EnemyData" path="res://data/enemies/car.tres" id="4_eb6dy"]
-[ext_resource type="EnemyData" path="res://data/enemies/boss_human.tres" id="5_trceg"]
+[ext_resource type="EnemyData" uid="uid://bfq8wlh14r0p2" path="res://data/enemies/big_bear.tres" id="3_ya4ey"]
+[ext_resource type="EnemyData" uid="uid://bad8tahnfmkbw" path="res://data/enemies/car.tres" id="4_eb6dy"]
+[ext_resource type="EnemyData" uid="uid://bwdshr8nwhulw" path="res://data/enemies/boss_human.tres" id="5_trceg"]
 [ext_resource type="PackedScene" uid="uid://j4td3rcauc7f" path="res://scenes/weapons/weapon.tscn" id="5_weapon"]
 [ext_resource type="FontFile" uid="uid://chu41cqokvtyd" path="res://assets/fonts/PixelPurl.ttf" id="6_pixel_font"]
 
@@ -29,13 +30,21 @@ boss_data = ExtResource("5_trceg")
 [node name="Lane" type="Node2D" parent="World" unique_id=1578168164]
 position = Vector2(0, 135)
 
-[node name="FloorLine" type="ColorRect" parent="World/Lane" unique_id=1158750758]
+[node name="WorldTiles" type="WorldTiles" parent="World/Lane" unique_id=39480318 node_paths=PackedStringArray("foreground_layer")]
+source_id = 1
+border_tile = Vector2i(3, 3)
+fill_tile = Vector2i(7, 5)
+position = Vector2(0, -16)
 z_index = -10
-offset_top = -16.0
-offset_right = 1000.0
-offset_bottom = 16.0
+tile_set = ExtResource("1_ya4ey")
+foreground_layer = NodePath("../WorldBorder")
 
 [node name="Projectiles" type="Node2D" parent="World/Lane" unique_id=1504310939 groups=["projectile_layer"]]
+
+[node name="WorldBorder" type="TileMapLayer" parent="World/Lane" unique_id=39480319]
+position = Vector2(0, -16)
+z_index = 10
+tile_set = ExtResource("1_ya4ey")
 
 [node name="PickupManager" type="PickupManager" parent="World/Lane" unique_id=1510473836 node_paths=PackedStringArray("player")]
 player = NodePath("../Player")
@@ -63,10 +72,10 @@ player = NodePath("../Lane/Player")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1504793360]
 
-[node name="Hud" type="Hud" parent="UI" unique_id=155687812 node_paths=PackedStringArray("bar", "level_label", "gold_label", "timer_label")]
+[node name="Hud" type="Hud" parent="UI" unique_id=155687812 node_paths=PackedStringArray("bar", "level_label", "kill_label", "timer_label")]
 bar = NodePath("XPBar")
 level_label = NodePath("Level Label")
-gold_label = NodePath("Gold Label")
+kill_label = NodePath("Kill Label")
 timer_label = NodePath("Timer Label")
 anchors_preset = 15
 anchor_right = 1.0
@@ -99,7 +108,7 @@ grow_horizontal = 0
 text = "LV 1"
 horizontal_alignment = 1
 
-[node name="Gold Label" type="Label" parent="UI/Hud" unique_id=1539803778]
+[node name="Kill Label" type="Label" parent="UI/Hud" unique_id=1539803778]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -109,7 +118,7 @@ offset_top = -22.0
 offset_right = 70.0
 offset_bottom = -4.0
 grow_vertical = 0
-text = "$ 0"
+text = "KILLS 0"
 
 [node name="Timer Label" type="Label" parent="UI/Hud" unique_id=447383675]
 layout_mode = 1

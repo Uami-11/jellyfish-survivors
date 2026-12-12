@@ -10,6 +10,4 @@ speed = 35.0
 contact_damage = 10.0
 half_width = 16.0
 honey_value = 10
-tier = 0
-behavior = 0
 texture = ExtResource("1_wwpcj")

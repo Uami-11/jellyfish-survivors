@@ -1,4 +1,4 @@
-[gd_resource type="EnemyData" format=3]
+[gd_resource type="EnemyData" format=3 uid="uid://bwdshr8nwhulw"]
 
 [resource]
 id = &"boss_human"
@@ -8,16 +8,8 @@ speed = 20.0
 contact_damage = 20.0
 half_width = 14.0
 honey_value = 1000
-knockback_resist = 1.0
-tier = 2
 behavior = 2
-preferred_range = 130.0
+tier = 2
+knockback_resist = 1.0
 attack_gap = 1.2
-sweep_reach = 170.0
-sweep_telegraph = 1.0
-sweep_damage = 15.0
-column_count = 3
-column_spacing = 48.0
-column_width = 20.0
 column_telegraph = 0.9
-column_damage = 25.0

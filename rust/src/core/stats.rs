@@ -6,8 +6,7 @@ use crate::data::passive_data::{PassiveData, PassiveStat};
 
 /// Multipliers applied on top of every weapon and run stat.
 ///
-/// Step 7 builds these from owned passives; step 10 will multiply meta
-/// upgrades into the same computation. `extra_count` is additive because
+/// Step 7 builds these from owned passives. `extra_count` is additive because
 /// volleys are whole shots.
 #[allow(dead_code)]
 #[derive(Clone, Copy, Debug)]
@@ -19,7 +18,6 @@ pub struct Stats {
     pub extra_count: i32,
     pub magnet: f32,
     pub xp: f32,
-    pub gold: f32,
     pub max_hp: f32,
     pub armor: f32,
     pub revive: f32,
@@ -35,7 +33,6 @@ impl Default for Stats {
             extra_count: 0,
             magnet: 1.0,
             xp: 1.0,
-            gold: 1.0,
             max_hp: 1.0,
             armor: 1.0,
             revive: 0.0,
@@ -72,7 +69,6 @@ impl Stats {
 
         stats.cooldown = 1.0 / (1.0 + cooldown_bonus);
 
-        // STEP 10: multiply the meta bonuses in here (base x meta x passives).
         stats
     }
 }

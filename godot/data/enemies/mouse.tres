@@ -1,6 +1,6 @@
-[gd_resource type="EnemyData" format=3]
+[gd_resource type="EnemyData" format=3 uid="uid://yvrdex6u7hj7"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_bear/bear.png" id="1_mouse"]
+[ext_resource type="Texture2D" uid="uid://biua53say6l7n" path="res://assets/sprites/placeholder_bear/bear.png" id="1_mouse"]
 
 [resource]
 id = &"mouse"
@@ -17,5 +17,3 @@ texture = ExtResource("1_mouse")
 y_jitter = 6.0
 pack_min = 3
 pack_max = 5
-tier = 0
-behavior = 0
