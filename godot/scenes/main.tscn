@@ -8,9 +8,11 @@
 [ext_resource type="EnemyData" uid="uid://bfq8wlh14r0p2" path="res://data/enemies/big_bear/big_bear.tres" id="3_ya4ey"]
 [ext_resource type="EnemyData" uid="uid://bad8tahnfmkbw" path="res://data/enemies/car/car.tres" id="4_eb6dy"]
 [ext_resource type="EnemyData" uid="uid://bwdshr8nwhulw" path="res://data/enemies/boss_human/boss_human.tres" id="5_trceg"]
+[ext_resource type="EnemyData" path="res://data/enemies/car/car_regular.tres" id="6_car_regular"]
 [ext_resource type="PackedScene" uid="uid://j4td3rcauc7f" path="res://scenes/weapons/weapon.tscn" id="5_weapon"]
 [ext_resource type="FontFile" uid="uid://chu41cqokvtyd" path="res://assets/fonts/PixelPurl.ttf" id="6_pixel_font"]
 [ext_resource type="SpriteFrames" uid="uid://b3heyfu7r216y" path="res://scenes/characters/player/player_frames.tres" id="7_player_frames"]
+[ext_resource type="Texture2D" uid="uid://b6nqo3vc6bc4j" path="res://assets/sprites/baibhav/The assets/the gunj2.png" id="8_boss"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ya4ey"]
 size = Vector2(6.5, 20)
@@ -38,7 +40,7 @@ manager = NodePath("Lane/EnemyManager")
 [node name="SpawnDirector" type="SpawnDirector" parent="World" unique_id=345362561 node_paths=PackedStringArray("manager", "player")]
 manager = NodePath("../Lane/EnemyManager")
 player = NodePath("../Lane/Player")
-roster = Array[EnemyData]([ExtResource("2_jyhfs"), ExtResource("2_choun"), ExtResource("3_ya4ey")])
+roster = Array[EnemyData]([ExtResource("2_jyhfs"), ExtResource("2_choun"), ExtResource("3_ya4ey"), ExtResource("6_car_regular")])
 car_data = ExtResource("4_eb6dy")
 boss_data = ExtResource("5_trceg")
 
@@ -236,6 +238,7 @@ offset_left = 35.0
 offset_top = 38.0
 offset_right = 55.0
 offset_bottom = 58.0
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
@@ -246,6 +249,7 @@ offset_left = 8.0
 offset_top = 62.0
 offset_right = 82.0
 offset_bottom = 78.0
+mouse_filter = 2
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -256,6 +260,7 @@ offset_left = 8.0
 offset_top = 82.0
 offset_right = 82.0
 offset_bottom = 116.0
+mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
@@ -289,6 +294,7 @@ offset_left = 35.0
 offset_top = 38.0
 offset_right = 55.0
 offset_bottom = 58.0
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
@@ -299,6 +305,7 @@ offset_left = 8.0
 offset_top = 62.0
 offset_right = 82.0
 offset_bottom = 78.0
+mouse_filter = 2
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -309,6 +316,7 @@ offset_left = 8.0
 offset_top = 82.0
 offset_right = 82.0
 offset_bottom = 116.0
+mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
@@ -342,6 +350,7 @@ offset_left = 35.0
 offset_top = 38.0
 offset_right = 55.0
 offset_bottom = 58.0
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
@@ -352,6 +361,7 @@ offset_left = 8.0
 offset_top = 62.0
 offset_right = 82.0
 offset_bottom = 78.0
+mouse_filter = 2
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -362,6 +372,7 @@ offset_left = 8.0
 offset_top = 82.0
 offset_right = 82.0
 offset_bottom = 116.0
+mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
@@ -461,6 +472,355 @@ text = "RETRY"
 
 [node name="MenuButton" type="Button" parent="UI/GameOverScreen/Center/Panel/VBoxContainer/Buttons" unique_id=679850061]
 custom_minimum_size = Vector2(80, 26)
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "MAIN MENU"
+
+[node name="PauseScreen" type="PauseScreen" parent="UI" unique_id=679850062 node_paths=PackedStringArray("resume_button", "settings_button", "menu_button", "settings_panel")]
+resume_button = NodePath("Center/Panel/VBox/Resume")
+settings_button = NodePath("Center/Panel/VBox/Settings")
+menu_button = NodePath("Center/Panel/VBox/Menu")
+settings_panel = NodePath("SettingsPanel")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_pixel")
+
+[node name="Dim" type="ColorRect" parent="UI/PauseScreen" unique_id=679850063]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Center" type="CenterContainer" parent="UI/PauseScreen" unique_id=679850064]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="UI/PauseScreen/Center" unique_id=679850065]
+custom_minimum_size = Vector2(180, 112)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/PauseScreen/Center/Panel" unique_id=679850066]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 172.0
+offset_bottom = 104.0
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="UI/PauseScreen/Center/Panel/VBox" unique_id=679850067]
+layout_mode = 2
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="UI/PauseScreen/Center/Panel/VBox" unique_id=679850068]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "RESUME"
+
+[node name="Settings" type="Button" parent="UI/PauseScreen/Center/Panel/VBox" unique_id=679850069]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "SETTINGS"
+
+[node name="Menu" type="Button" parent="UI/PauseScreen/Center/Panel/VBox" unique_id=679850070]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "MAIN MENU"
+
+[node name="SettingsPanel" type="SettingsPanel" parent="UI/PauseScreen" unique_id=679850071 node_paths=PackedStringArray("screen_shake_toggle", "music_slider", "sfx_slider", "music_value", "sfx_value", "back_button")]
+screen_shake_toggle = NodePath("Center/Panel/VBox/ScreenShakeRow/ScreenShake")
+music_slider = NodePath("Center/Panel/VBox/MusicRow/MusicSlider")
+sfx_slider = NodePath("Center/Panel/VBox/SfxRow/SfxSlider")
+music_value = NodePath("Center/Panel/VBox/MusicRow/MusicValue")
+sfx_value = NodePath("Center/Panel/VBox/SfxRow/SfxValue")
+back_button = NodePath("Center/Panel/VBox/Back")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_pixel")
+
+[node name="Dim" type="ColorRect" parent="UI/PauseScreen/SettingsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Center" type="CenterContainer" parent="UI/PauseScreen/SettingsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="UI/PauseScreen/SettingsPanel/Center"]
+custom_minimum_size = Vector2(450, 250)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 438.0
+offset_bottom = 242.0
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+layout_mode = 2
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="ScreenShakeRow" type="HBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/ScreenShakeRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "SCREEN SHAKE"
+
+[node name="ScreenShake" type="Button" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/ScreenShakeRow"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ON"
+
+[node name="MusicRow" type="HBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="MusicLabel" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/MusicRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "MUSIC"
+
+[node name="MusicSlider" type="HSlider" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/MusicRow"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 0.5
+
+[node name="MusicValue" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/MusicRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "50%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="SfxLabel" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/SfxRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "SFX"
+
+[node name="SfxSlider" type="HSlider" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/SfxRow"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 0.5
+
+[node name="SfxValue" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/SfxRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "50%"
+horizontal_alignment = 2
+
+[node name="Credits" type="HBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Developers" type="VBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Header" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/Developers"]
+layout_mode = 2
+text = "CREDITS"
+horizontal_alignment = 1
+
+[node name="Uami" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/Developers"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Uami - Developer"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Loafylies" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/Developers"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Loafylies - Character Artist"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ExternalAssets" type="VBoxContainer" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Header" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+layout_mode = 2
+text = "EXTERNAL ASSETS"
+horizontal_alignment = 1
+
+[node name="Champi" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Champi_S - Tileset"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Helton" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Helton Yan - Sound Effects"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BDragon" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "BDragon1727 - Weapon Effects"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Clockwork" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Clockwork Raven - Icons"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Doranarasi" type="Label" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox/Credits/ExternalAssets"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "doranarasi - Music"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Back" type="Button" parent="UI/PauseScreen/SettingsPanel/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+text = "BACK"
+
+[node name="VictoryScreen" type="VictoryScreen" parent="UI" unique_id=679850088 node_paths=PackedStringArray("boss_sprite", "message_label", "time_label", "level_label", "kills_label", "endless_button", "menu_button")]
+boss_sprite = NodePath("Center/Panel/VBox/BossSprite")
+message_label = NodePath("Center/Panel/VBox/Message")
+time_label = NodePath("Center/Panel/VBox/Time")
+level_label = NodePath("Center/Panel/VBox/Level")
+kills_label = NodePath("Center/Panel/VBox/Kills")
+endless_button = NodePath("Center/Panel/VBox/Buttons/Endless")
+menu_button = NodePath("Center/Panel/VBox/Buttons/Menu")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_pixel")
+
+[node name="Dim" type="ColorRect" parent="UI/VictoryScreen" unique_id=679850089]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.72)
+
+[node name="Center" type="CenterContainer" parent="UI/VictoryScreen" unique_id=679850090]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="UI/VictoryScreen/Center" unique_id=679850091]
+custom_minimum_size = Vector2(220, 224)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/VictoryScreen/Center/Panel" unique_id=679850092]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 212.0
+offset_bottom = 218.0
+theme_override_constants/separation = 3
+
+[node name="Title" type="Label" parent="UI/VictoryScreen/Center/Panel/VBox" unique_id=679850093]
+layout_mode = 2
+text = "YOU WIN!"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="UI/VictoryScreen/Center/Panel/VBox" unique_id=679850094]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+text = "im dead x("
+horizontal_alignment = 1
+
+[node name="BossSprite" type="TextureRect" parent="UI/VictoryScreen/Center/Panel/VBox" unique_id=679850095]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("8_boss")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Time" type="Label" parent="UI/VictoryScreen/Center/Panel/VBox" unique_id=679850096]
+layout_mode = 2
+text = "TIME  00:00"
+horizontal_alignment = 1
+
+[node name="Level" type="Label" parent="UI/VictoryScreen/Center/Panel/VBox" unique_id=679850097]
+layout_mode = 2
+text = "LEVEL  1"
+horizontal_alignment = 1
+
+[node name="Kills" type="Label" parent="UI/VictoryScreen/Center/Panel/VBox" unique_id=679850098]
+layout_mode = 2
+text = "KILLS  0"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="UI/VictoryScreen/Center/Panel/VBox" unique_id=679850099]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Endless" type="Button" parent="UI/VictoryScreen/Center/Panel/VBox/Buttons" unique_id=679850100]
+custom_minimum_size = Vector2(92, 26)
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "ENDLESS MODE"
+
+[node name="Menu" type="Button" parent="UI/VictoryScreen/Center/Panel/VBox/Buttons" unique_id=679850101]
+custom_minimum_size = Vector2(92, 26)
 layout_mode = 2
 theme_override_styles/hover = SubResource("StyleBox_button_hover")
 theme_override_styles/focus = SubResource("StyleBox_button_hover")

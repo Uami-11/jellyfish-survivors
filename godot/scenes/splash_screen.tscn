@@ -1,0 +1,51 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/splash_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://previous_splash/game/backkkk.jpg" id="2_background"]
+[ext_resource type="Texture2D" path="res://previous_splash/game/Uami & Loaf Games.png" id="3_logo"]
+[ext_resource type="AudioStream" path="res://previous_splash/game/jingle.wav" id="4_jingle"]
+[ext_resource type="PackedScene" path="res://scenes/main_menu.tscn" id="5_main_menu"]
+
+[node name="SplashScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+next_scene = ExtResource("5_main_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -135.0
+offset_right = 240.0
+offset_bottom = 135.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Jingle" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_jingle")

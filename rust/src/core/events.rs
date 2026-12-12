@@ -35,6 +35,12 @@ impl Events {
     pub fn player_died();
 
     #[signal]
+    pub fn run_won();
+
+    #[signal]
+    pub fn endless_mode_started();
+
+    #[signal]
     pub fn boss_spawned();
 
     #[signal]

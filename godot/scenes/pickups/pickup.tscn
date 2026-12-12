@@ -1,10 +1,9 @@
 [gd_scene format=3 uid="uid://cqvckriq1u58j"]
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_o61a5"]
-size = Vector2(8, 8)
+[ext_resource type="Texture2D" uid="uid://bsw7kfewa5l6o" path="res://assets/sprites/exp.png" id="1_p3l0o"]
 
 [node name="Pickup" type="Pickup" unique_id=113022321 node_paths=PackedStringArray("sprite")]
 sprite = NodePath("Sprite2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1578158204]
-texture = SubResource("PlaceholderTexture2D_o61a5")
+texture = ExtResource("1_p3l0o")

@@ -63,6 +63,7 @@ impl EnemyManager {
         x: f32,
         hp_multiplier: f32,
         damage_multiplier: f32,
+        speed_multiplier: f32,
     ) -> bool {
         if self.enemies.len() as i32 >= self.max_enemies.max(0) {
             return false;
@@ -80,9 +81,14 @@ impl EnemyManager {
 
         let y_jitter = data.bind().y_jitter.max(0.0);
         let y_offset = randf_range(-(y_jitter as f64), y_jitter as f64) as f32;
-        enemy
-            .bind_mut()
-            .setup(data, x, y_offset, hp_multiplier, damage_multiplier);
+        enemy.bind_mut().setup(
+            data,
+            x,
+            y_offset,
+            hp_multiplier,
+            damage_multiplier,
+            speed_multiplier,
+        );
 
         self.base_mut().add_child(&enemy);
         self.enemies.push(enemy);

@@ -94,20 +94,8 @@ impl INode for AudioDirector {
             .connect_other(self, Self::on_enemy_died);
         events
             .signals()
-            .honey_collected()
-            .connect_other(self, Self::on_honey_collected);
-        events
-            .signals()
             .level_up_pending()
             .connect_other(self, Self::on_level_up_pending);
-        events
-            .signals()
-            .upgrade_chosen()
-            .connect_other(self, Self::on_upgrade_chosen);
-        events
-            .signals()
-            .player_hurt()
-            .connect_other(self, Self::on_player_hurt);
         events
             .signals()
             .player_died()
@@ -195,20 +183,8 @@ impl AudioDirector {
         self.request_sfx(id);
     }
 
-    fn on_honey_collected(&mut self, _amount: i64) {
-        self.request_sfx("pickup");
-    }
-
     fn on_level_up_pending(&mut self) {
         self.request_sfx("level_up");
-    }
-
-    fn on_upgrade_chosen(&mut self, _id: StringName) {
-        self.request_sfx("upgrade_pick");
-    }
-
-    fn on_player_hurt(&mut self, _current: f32, _max: f32) {
-        self.request_sfx("player_hurt");
     }
 
     fn on_player_died(&mut self) {
@@ -317,7 +293,15 @@ impl AudioDirector {
         if self.debug_audio {
             godot_print!("Music requested: {key}");
         }
-        if self.current_music == key {
+        // A retry requests the same world track after the death fade-out. Do
+        // not treat that stopped/fading-out track as already active.
+        if self.current_music == key
+            && self.music_fade_in
+            && self
+                .music_players
+                .get(self.music_active_slot as usize)
+                .is_some_and(|player| player.is_playing())
+        {
             return;
         }
         let Some(entry) = self.music_lookup.get(&key).cloned() else {
@@ -422,10 +406,18 @@ impl AudioDirector {
     }
 
     fn tick_ducking(&mut self, delta: f32) {
+        let settings_db = {
+            let volume = autoload::settings(&self.base()).bind().get_music_volume();
+            if volume <= 0.001 {
+                -80.0
+            } else {
+                volume.log10() * 20.0
+            }
+        };
         let target = if self.base().get_tree().is_paused() {
-            -8.0
+            settings_db - 8.0
         } else {
-            0.0
+            settings_db
         };
         let t = (delta * 8.0).min(1.0);
         self.duck_db += (target - self.duck_db) * t;
