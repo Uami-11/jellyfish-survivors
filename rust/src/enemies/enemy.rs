@@ -85,6 +85,9 @@ pub struct Enemy {
     #[init(val = 1.0)]
     damage_multiplier: f32,
 
+    #[init(val = 1.0)]
+    speed_multiplier: f32,
+
     /// Float x is the source of truth; the node position is only a rounded view.
     #[init(val = 0.0)]
     x: f32,
@@ -131,6 +134,7 @@ impl Enemy {
         y_offset: f32,
         hp_multiplier: f32,
         damage_multiplier: f32,
+        speed_multiplier: f32,
     ) {
         let (frames, anim, anim_fps, behavior) = {
             let data = data.bind();
@@ -157,6 +161,7 @@ impl Enemy {
 
         self.x = x;
         self.damage_multiplier = damage_multiplier.max(0.0);
+        self.speed_multiplier = speed_multiplier.max(0.0);
         self.y_offset = y_offset;
         self.slow_multiplier = 1.0;
         self.dead = false;
@@ -217,7 +222,8 @@ impl Enemy {
             self.move_dir = 1.0;
         }
 
-        let speed = self.data.as_ref().map_or(0.0, |data| data.bind().speed);
+        let speed =
+            self.data.as_ref().map_or(0.0, |data| data.bind().speed) * self.speed_multiplier;
         self.x += self.move_dir * speed * self.slow_multiplier * delta;
         self.set_sprite_flip(player_x < self.x);
     }
@@ -237,7 +243,7 @@ impl Enemy {
         match self.charger_state {
             ChargerState::Enter => {
                 let direction = (player_x - self.x).signum();
-                self.x += direction * enter_speed * delta;
+                self.x += direction * enter_speed * self.speed_multiplier * delta;
                 self.set_sprite_flip(direction < 0.0);
                 if (player_x - self.x).abs() <= stage_distance {
                     self.charger_state = ChargerState::Rev;
@@ -265,7 +271,9 @@ impl Enemy {
             }
             ChargerState::Dash => {
                 self.set_sprite_flip(self.attack_direction < 0.0);
-                self.dash_speed = (self.dash_speed + dash_speed * 3.0 * delta).min(dash_speed);
+                let scaled_dash_speed = dash_speed * self.speed_multiplier;
+                self.dash_speed =
+                    (self.dash_speed + scaled_dash_speed * 3.0 * delta).min(scaled_dash_speed);
                 let movement = self.dash_speed * delta;
                 let old_x = self.x;
                 self.x += self.attack_direction * movement;
@@ -303,7 +311,7 @@ impl Enemy {
 
     fn tick_boss(&mut self, delta: f32, player_x: f32, attacks: &mut Vec<AttackBox>) {
         let values = self.data.as_ref().unwrap().bind();
-        let speed = values.speed;
+        let speed = values.speed * self.speed_multiplier;
         let preferred_range = values.preferred_range;
         let attack_gap = values.attack_gap;
         let beam_reach = values.beam_reach;

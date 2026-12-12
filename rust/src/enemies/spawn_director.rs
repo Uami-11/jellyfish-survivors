@@ -235,12 +235,14 @@ impl SpawnDirector {
             player_x - OPENING_DISTANCE,
             hp_multiplier,
             damage_multiplier,
+            curves::speed_mult(0.0),
         );
         let right_spawned = self.manager.bind_mut().spawn(
             data,
             player_x + OPENING_DISTANCE,
             hp_multiplier,
             damage_multiplier,
+            curves::speed_mult(0.0),
         );
         self.opening_spawned = left_spawned || right_spawned;
         self.next_side_left = true;
@@ -262,6 +264,7 @@ impl SpawnDirector {
                     origin + offset,
                     curves::hp_mult(minutes),
                     curves::damage_mult(minutes),
+                    curves::speed_mult(minutes),
                 );
                 spawned_any |= spawned;
             }
@@ -286,6 +289,7 @@ impl SpawnDirector {
             player_x + side * self.spawn_margin,
             curves::hp_mult(minutes),
             curves::damage_mult(minutes),
+            curves::speed_mult(minutes),
         );
         if spawned && elapsed < 20.0 {
             self.next_side_left = !self.next_side_left;
@@ -382,8 +386,9 @@ impl SpawnDirector {
         let spawned = self.manager.bind_mut().spawn(
             data,
             player_x + side * 300.0,
-            1.0 + self.car_spawns as f32 * 0.6,
+            (1.0 + self.car_spawns as f32 * 0.6) * curves::late_hp_mult(now / 60.0),
             curves::damage_mult(now / 60.0),
+            curves::speed_mult(now / 60.0),
         );
         if spawned {
             self.car_spawns += 1;
@@ -398,8 +403,9 @@ impl SpawnDirector {
         let spawned = self.manager.bind_mut().spawn(
             data,
             player_x - facing * 300.0,
-            1.0 + self.boss_spawns as f32 * 0.6,
+            (1.0 + self.boss_spawns as f32 * 0.6) * curves::late_hp_mult(now / 60.0),
             curves::damage_mult(now / 60.0),
+            curves::speed_mult(now / 60.0),
         );
         if spawned {
             self.boss_spawns += 1;

@@ -15,11 +15,25 @@ pub fn min_enemies(minutes: f64) -> i32 {
 
 pub fn hp_mult(minutes: f64) -> f32 {
     let m = minutes.max(0.0);
-    (1.0 + 0.12 * m + 0.01 * m * m) as f32
+    (1.0 + 0.12 * m + 0.01 * m * m + late_minutes(m) * 0.05) as f32
 }
 
 pub fn damage_mult(minutes: f64) -> f32 {
-    (1.0 + 0.08 * minutes.max(0.0)) as f32
+    let m = minutes.max(0.0);
+    (1.0 + 0.08 * m + late_minutes(m) * 0.03) as f32
+}
+
+/// Additional scaling starts after five minutes.
+fn late_minutes(minutes: f64) -> f64 {
+    (minutes - 5.0).max(0.0)
+}
+
+pub fn late_hp_mult(minutes: f64) -> f32 {
+    (1.0 + late_minutes(minutes) * 0.05) as f32
+}
+
+pub fn speed_mult(minutes: f64) -> f32 {
+    (1.0 + late_minutes(minutes) * 0.03).min(1.30) as f32
 }
 
 /// Exponent for the late-game XP curve. Raise in steps of `0.1` if level-ups

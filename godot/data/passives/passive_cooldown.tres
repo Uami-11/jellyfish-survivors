@@ -5,7 +5,7 @@
 [resource]
 id = &"fast_charge"
 display_name = "Weapon Cooldown"
-description = "Attack 10% faster"
+description = "Attack 12% faster"
 icon = ExtResource("1_6gk56")
 stat = 1
-per_level = 0.1
+per_level = 0.12

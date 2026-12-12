@@ -108,7 +108,7 @@ impl UpgradePool {
         }
         state.register_pick();
 
-        let stats = Stats::compute(state.owned_passives(), &passives);
+        let stats = Stats::compute(state.owned_passives(), &passives, state.get_level());
         state.set_stats(stats);
     }
 

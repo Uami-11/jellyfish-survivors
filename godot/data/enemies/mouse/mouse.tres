@@ -5,13 +5,12 @@
 [resource]
 id = &"mouse"
 display_name = "Mouse"
-max_hp = 6.0
-speed = 75.0
+max_hp = 40.0
+speed = 180.0
 contact_damage = 4.0
 half_width = 7.0
 honey_value = 4
 threat_cost = 0.5
-spawn_weight = 3.0
 unlock_time = 15.0
 sprite_frames = ExtResource("1_2yn3s")
 y_jitter = 6.0

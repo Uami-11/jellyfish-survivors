@@ -5,13 +5,12 @@
 [resource]
 id = &"big_bear"
 display_name = "Big Bear"
-max_hp = 120.0
+max_hp = 200.0
 speed = 22.0
 contact_damage = 18.0
 half_width = 28.0
 honey_value = 60
-threat_cost = 8.0
-unlock_time = 180.0
+unlock_time = 150.0
 sprite_frames = ExtResource("1_fns7q")
 anim_fps = 1.0
 knockback_resist = 0.7

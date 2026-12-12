@@ -5,7 +5,7 @@
 [resource]
 id = &"gummy_bear"
 display_name = "Gummy Bear"
-max_hp = 20.0
+max_hp = 40.0
 speed = 35.0
 contact_damage = 10.0
 half_width = 16.0

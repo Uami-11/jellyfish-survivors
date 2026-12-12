@@ -5,6 +5,6 @@
 [resource]
 id = &"upsell"
 display_name = "Upgrade Damage"
-description = "+10% damage"
+description = "+12.5% damage"
 icon = ExtResource("1_eyup4")
-per_level = 0.1
+per_level = 0.125

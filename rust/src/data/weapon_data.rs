@@ -74,9 +74,9 @@ pub struct WeaponData {
     #[init(val = 8.0)]
     pub knockback: f32,
 
-    /// Fractional damage increase per level, e.g. `0.10` for +10%.
+    /// Fractional damage increase per level, e.g. `0.12` for +12%.
     #[export]
-    #[init(val = 0.10)]
+    #[init(val = 0.12)]
     pub growth_per_level: f32,
 
     /// Frames used by the visual. Projectiles and one-shot effects share this.

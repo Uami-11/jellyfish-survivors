@@ -1,0 +1,83 @@
+[gd_scene load_steps=9 format=3 uid="uid://dpeda3eajrdsn"]
+
+[ext_resource type="Script" uid="uid://c1vx134wvsq7c" path="res://scripts/core/SplashScreen.cs" id="1_2kmab"]
+[ext_resource type="Texture2D" uid="uid://b0bsypl051bdb" path="res://assets/important/backkkk.jpg" id="1_xou0p"]
+[ext_resource type="Texture2D" uid="uid://djracepbkxq0v" path="res://assets/important/Uami & Loaf Games.png" id="2_2kmab"]
+[ext_resource type="PackedScene" uid="uid://c1k6qsmscdumg" path="res://scenes/environment/test/patrol.tscn" id="2_06r35"]
+[ext_resource type="AudioStream" uid="uid://db5cqw3pisqth" path="res://assets/important/jingle.wav" id="5_tmf2u"]
+
+[sub_resource type="Animation" id="Animation_06r35"]
+resource_name = "fade_out"
+length = 3.0
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.39999998, 1.7, 2, 2.9),
+"transitions": PackedFloat32Array(2, 0.5, 0.5, 0.5, 2),
+"update": 0,
+"values": [Color(0, 0, 0, 0.13333334), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(0, 0, 0, 0.13333334)]
+}
+tracks/1/type = "audio"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AudioStreamPlayer2D")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"clips": [{
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("5_tmf2u")
+}],
+"times": PackedFloat32Array(0)
+}
+tracks/1/use_blend = true
+
+[sub_resource type="Animation" id="Animation_tmf2u"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_c30lp"]
+_data = {
+&"RESET": SubResource("Animation_tmf2u"),
+&"fade_out": SubResource("Animation_06r35")
+}
+
+[node name="Node2D" type="Node2D" node_paths=PackedStringArray("anim")]
+script = ExtResource("1_2kmab")
+anim = NodePath("AnimationPlayer")
+patrol = ExtResource("2_06r35")
+
+[node name="Backkkk" type="Sprite2D" parent="."]
+position = Vector2(320, 180)
+texture = ExtResource("1_xou0p")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(320, 180)
+texture = ExtResource("2_2kmab")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_c30lp")
+}
+autoplay = "fade_out"
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+
+[connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]

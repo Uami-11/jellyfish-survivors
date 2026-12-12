@@ -166,6 +166,11 @@ impl RunState {
             self.level += 1;
             self.pending_level_ups += 1;
             self.xp_to_next = curves::xp_cost(self.level);
+            // Player level is a baseline power increase, independent of which
+            // card is selected on the level-up screen.
+            self.stats.damage = Stats::level_damage_multiplier(self.level)
+                / Stats::level_damage_multiplier(self.level - 1)
+                * self.stats.damage;
             autoload::events(&self.base())
                 .signals()
                 .level_up_pending()
