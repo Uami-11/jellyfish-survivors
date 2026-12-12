@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="1d Vamp"
-config/description="vampire"
+config/name="Jellyfish Boy Kills the Developer"
+config/description="vampire surviors like but 1 dimensional and you kill me"
 run/main_scene="uid://dmainmenu000001"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"

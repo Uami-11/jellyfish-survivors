@@ -1,5 +1,5 @@
 [package]
-name = "vamp_one"
+name = "jellyfish_boy_kills_the_developer"
 version = "0.1.0"
 edition = "2024"
 
@@ -12,7 +12,7 @@ web = ["godot/experimental-wasm", "godot/lazy-function-tables", "godot/api-custo
 nothreads = ["godot/experimental-wasm-nothreads"]
 
 [dependencies]
-godot = "0.5.6"
+godot = "0.5.5"
 # godot = { git = "https://github.com/godot-rust/gdext", branch = "master" }
 
 [lints.clippy]
