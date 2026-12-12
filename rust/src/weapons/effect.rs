@@ -1,8 +1,6 @@
 use godot::classes::{AnimatedSprite2D, IAnimatedSprite2D, SpriteFrames};
 use godot::prelude::*;
 
-/// A one-shot visual. The weapon configures it, adds it as a child, and the
-/// effect frees itself when its animation finishes.
 #[derive(GodotClass)]
 #[class(init, base=AnimatedSprite2D)]
 pub struct Effect {
@@ -22,7 +20,7 @@ impl Effect {
     ) {
         let base_speed = frames.get_animation_speed(&anim);
         let mut frames = frames;
-        // Effects are fire-and-forget, so never loop even if the resource does.
+
         frames.set_animation_loop(&anim, false);
 
         let mut base = self.base_mut();

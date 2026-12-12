@@ -5,9 +5,6 @@ use crate::core::autoload;
 use crate::weapons::weapon::Weapon;
 use crate::world::player::Player;
 
-/// Owns the runtime weapon children. It is a pure mirror of `RunState`'s
-/// owned-weapons map: whenever `loadout_changed` arrives, it creates missing
-/// weapons and updates existing levels. Running the sync twice is harmless.
 #[derive(GodotClass)]
 #[class(init, base=Node2D)]
 pub struct WeaponHolder {

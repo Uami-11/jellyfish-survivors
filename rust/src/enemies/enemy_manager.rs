@@ -7,11 +7,8 @@ use crate::data::enemy_data::{EnemyData, EnemyTier};
 use crate::enemies::enemy::{AttackBox, Enemy};
 use crate::world::player::Player;
 
-/// Group that lets weapons find the manager without a hard-wired path.
 pub const ENEMY_MANAGER_GROUP: &str = "enemy_manager";
 
-/// Direction a hit pushes an enemy. `AwayFrom` is used by centre-based
-/// explosions so enemies on either side scatter outward.
 #[derive(Clone, Copy, Debug)]
 pub enum KnockbackMode {
     Direction(f32),
@@ -28,9 +25,6 @@ fn knockback_direction(mode: KnockbackMode, enemy_x: f32) -> f32 {
     }
 }
 
-/// Owns the active enemies. All creation and removal goes through `spawn` and
-/// `despawn` so a pool can replace instantiate/free later without touching the
-/// rest of the code.
 #[derive(GodotClass)]
 #[class(init, base=Node2D)]
 pub struct EnemyManager {
@@ -44,8 +38,6 @@ pub struct EnemyManager {
     #[export]
     enemy_scene: OnEditor<Gd<PackedScene>>,
 
-    /// Legacy editor slot retained for scene compatibility. SpawnDirector owns
-    /// roster selection now; this field is no longer read by the manager.
     #[export]
     enemy_data: OnEditor<Gd<EnemyData>>,
 
@@ -110,7 +102,6 @@ impl EnemyManager {
         self.despawn(&mut enemy);
     }
 
-    /// X position of the closest living enemy to `from_x`.
     pub fn nearest_x(&self, from_x: f32) -> Option<f32> {
         let mut best: Option<(f32, f32)> = None;
 
@@ -130,8 +121,6 @@ impl EnemyManager {
         best.map(|(_, x)| x)
     }
 
-    /// Up to `n` distinct living enemies within `center_x +/- half_range`,
-    /// returned as x positions in random order.
     pub fn random_in_view(&self, center_x: f32, half_range: f32, n: i32) -> Vec<f32> {
         let limit = n.max(0) as usize;
         if limit == 0 {
@@ -160,8 +149,6 @@ impl EnemyManager {
         candidates
     }
 
-    /// Damage every enemy whose body overlaps `[x1, x2]` and return how many
-    /// were hit. Dead enemies are collected first, then removed through `kill`.
     pub fn damage_in_range(
         &mut self,
         x1: f32,
@@ -182,7 +169,6 @@ impl EnemyManager {
                 (enemy.get_x(), enemy.get_half_width(), enemy.is_dead())
             };
 
-            // Use the full body extent so an edge inside the swing still counts.
             if is_dead || x + half_width < lo || x - half_width > hi {
                 continue;
             }
@@ -213,9 +199,6 @@ impl EnemyManager {
         hits
     }
 
-    /// Damage up to `hit_cap` enemies that have not already been hit by the
-    /// caller. Used by projectiles, which keep their own hit list. Returns the
-    /// number of new hits.
     pub fn damage_in_range_unique(
         &mut self,
         x1: f32,
@@ -319,8 +302,6 @@ impl INode2D for EnemyManager {
     }
 
     fn process(&mut self, delta: f64) {
-        // Read player values once, then drop the borrow before touching anything
-        // that could want to bind the player mutably.
         let (player_x, player_facing, player_half_width) = {
             let player = self.player.bind();
             (player.get_x(), player.get_facing(), player.half_width)
@@ -344,7 +325,6 @@ impl INode2D for EnemyManager {
             }
         }
 
-        // Contact. The player's i-frames decide whether a hit actually lands.
         for enemy in self.enemies.iter() {
             let (is_dead, enemy_x, enemy_half_width, contact_damage) = {
                 let enemy = enemy.bind();
@@ -361,7 +341,6 @@ impl INode2D for EnemyManager {
             }
         }
 
-        // Remove enemies stranded far from the player without rewarding them.
         let far_enemies: Vec<Gd<Enemy>> = self
             .enemies
             .iter()
@@ -377,7 +356,6 @@ impl INode2D for EnemyManager {
             self.despawn_silent(enemy);
         }
 
-        // Remove after the tick/contact loops, never inside them.
         let dead_enemies: Vec<Gd<Enemy>> = self
             .enemies
             .iter()

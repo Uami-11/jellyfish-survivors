@@ -4,11 +4,6 @@ use godot::prelude::*;
 
 use crate::data::passive_data::{PassiveData, PassiveStat};
 
-/// Multipliers applied on top of every weapon and run stat.
-///
-/// Most values are built from owned passives. Damage also includes the
-/// universal player-level bonus, so every level makes all weapons stronger even
-/// when the chosen upgrade is not a damage passive.
 #[allow(dead_code)]
 #[derive(Clone, Copy, Debug)]
 pub struct Stats {
@@ -42,19 +37,11 @@ impl Default for Stats {
 }
 
 impl Stats {
-    /// Universal weapon damage gained from player levels.
-    ///
-    /// This is intentionally additive rather than compounding: level 10 is
-    /// +67.5%, not more than 10x damage.
     pub const fn level_damage_multiplier(level: i32) -> f32 {
         let level = if level < 1 { 1 } else { level };
         1.0 + 0.075 * (level - 1) as f32
     }
 
-    /// Build the run's multipliers from the owned passives and player level.
-    ///
-    /// Every stat is `1 + Σ(level × per_level)`, except cooldown which is
-    /// `1 / (1 + Σ)` so it shrinks forever without ever reaching zero.
     pub fn compute(
         owned: &HashMap<String, i32>,
         passives: &[Gd<PassiveData>],

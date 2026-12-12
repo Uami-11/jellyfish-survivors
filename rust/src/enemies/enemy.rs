@@ -4,14 +4,10 @@ use godot::prelude::*;
 use crate::core::autoload;
 use crate::data::enemy_data::{EnemyBehavior, EnemyData};
 
-/// How long the white hit flash lasts.
 const HIT_FLASH_DURATION: f32 = 0.08;
 
-/// Values above 1 brighten the sprite, so this reads as a flash.
 const HIT_FLASH_COLOR: Color = Color::from_rgba(2.0, 2.0, 2.0, 1.0);
 
-/// Time a knockback impulse takes to decay. The impulse is added on top of the
-/// normal walk, so a hit reads as a shove rather than a teleport.
 const KNOCKBACK_DURATION: f32 = 0.15;
 
 #[derive(Clone, Copy, Debug)]
@@ -40,8 +36,6 @@ enum BossState {
     BeamFire,
 }
 
-/// One active bear. The manager owns it and calls `tick`; the enemy never calls
-/// back into the manager.
 #[derive(GodotClass)]
 #[class(init, base=Node2D)]
 pub struct Enemy {
@@ -88,7 +82,6 @@ pub struct Enemy {
     #[init(val = 1.0)]
     speed_multiplier: f32,
 
-    /// Float x is the source of truth; the node position is only a rounded view.
     #[init(val = 0.0)]
     x: f32,
 
@@ -101,8 +94,6 @@ pub struct Enemy {
     #[init(val = false)]
     dead: bool,
 
-    /// Current movement direction. Walkers update this as the player passes
-    /// them, while retaining it when they are exactly aligned with the player.
     #[init(val = 0.0)]
     move_dir: f32,
 
@@ -380,7 +371,6 @@ impl Enemy {
         self.hide_beam();
     }
 
-    /// Returns `true` when this hit killed the enemy. The manager removes it.
     #[func]
     pub fn take_damage(&mut self, amount: f32) -> bool {
         if self.dead {
@@ -400,8 +390,6 @@ impl Enemy {
         }
     }
 
-    /// Push the enemy `amount` pixels away from `dir` over a short decay. The
-    /// manager applies this on top of the normal walk.
     #[func]
     pub fn apply_knockback(&mut self, dir: f32, amount: f32) {
         if self.dead || amount <= 0.0 {
@@ -430,7 +418,7 @@ impl Enemy {
         }
         let dir = if dir >= 0.0 { 1.0 } else { -1.0 };
         self.knockback_remaining = KNOCKBACK_DURATION;
-        // Linear decay from v0 to 0 over KNOCKBACK_DURATION moves exactly `amount`.
+
         self.knockback_speed = dir * 2.0 * amount / KNOCKBACK_DURATION;
     }
 
@@ -609,7 +597,6 @@ impl Enemy {
     }
 
     fn set_sprite_flip(&mut self, desired_flip: bool) {
-        // The imported enemy artwork faces opposite the movement convention.
         self.sprite.set_flip_h(!desired_flip);
     }
 
@@ -654,7 +641,7 @@ impl Enemy {
 
         let mut base = self.base_mut();
         base.set_position(Vector2::new(x, y));
-        // Keep every enemy behind the player (z 0), while lower bears draw in front.
+
         base.set_z_index(y as i32 - 4 + z_offset);
     }
 }

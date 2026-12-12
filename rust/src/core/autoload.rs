@@ -15,18 +15,15 @@ pub const UPGRADE_POOL_PATH: &str = "/root/UpgradePoolGlobal";
 pub const AUDIO_DIRECTOR_PATH: &str = "/root/AudioDirectorGlobal";
 pub const SETTINGS_PATH: &str = "/root/SettingsGlobal";
 
-/// Fetch the Events signal-bus autoload.
 #[allow(dead_code)]
 pub fn events(from: &Node) -> Gd<Events> {
     from.get_node_as(EVENTS_PATH)
 }
 
-/// Fetch the RunState autoload.
 pub fn run_state(from: &Node) -> Gd<RunState> {
     from.get_node_as(RUN_STATE_PATH)
 }
 
-/// Fetch the UpgradePool autoload.
 pub fn upgrade_pool(from: &Node) -> Gd<UpgradePool> {
     from.get_node_as(UPGRADE_POOL_PATH)
 }

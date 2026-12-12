@@ -1,13 +1,9 @@
-# Godot
 .godot/
 android/
 
-# Rust build output
 rust/target/
 
-# Libraries staged by build.py (regenerated, can be large)
 godot/bin/
 
-# Exported games (what you upload to itch)
 build/
 

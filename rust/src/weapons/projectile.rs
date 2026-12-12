@@ -3,12 +3,8 @@ use godot::prelude::*;
 
 use crate::enemies::enemy_manager::{EnemyManager, KnockbackMode};
 
-/// Half-width used when a projectile checks for contact. The lane is 1D, so
-/// this is just a small tolerance around the moving x position.
 const HIT_HALF_WIDTH: f32 = 4.0;
 
-/// A projectile owns its movement and its hit list; the weapon only configures
-/// it and adds it to the projectile layer.
 #[derive(GodotClass)]
 #[class(init, base=AnimatedSprite2D)]
 pub struct Projectile {
@@ -120,8 +116,6 @@ impl IAnimatedSprite2D for Projectile {
             return;
         };
 
-        // Sweep from the previous position so a fast projectile cannot tunnel
-        // through an enemy between frames.
         let lo = old_x.min(self.x) - HIT_HALF_WIDTH;
         let hi = old_x.max(self.x) + HIT_HALF_WIDTH;
         let cap = (self.pierce + 1).max(1) as usize;

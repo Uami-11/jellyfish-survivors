@@ -13,7 +13,6 @@ nothreads = ["godot/experimental-wasm-nothreads"]
 
 [dependencies]
 godot = "=0.5.5"
-# godot = { git = "https://github.com/godot-rust/gdext", branch = "master" }
 
 [lints.clippy]
 redundant_field_names = "allow"

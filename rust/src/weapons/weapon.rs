@@ -9,35 +9,25 @@ use crate::weapons::effect::Effect;
 use crate::weapons::projectile::Projectile;
 use crate::world::player::Player;
 
-/// How far behind the player a melee interval reaches, in pixels, so an enemy
-/// overlapping the player exactly is still hit.
 const MELEE_BEHIND: f32 = 4.0;
 
-/// Safety floor so a zero `cooldown` in a `.tres` can't fire every frame.
 const MIN_COOLDOWN: f64 = 0.01;
 
-/// Group that lets projectiles find their parent layer without a hard-wired
-/// path.
 const PROJECTILE_LAYER_GROUP: &str = "projectile_layer";
 
-/// Half-width of the screen used when picking random targets.
 const VIEW_HALF_RANGE: f32 = 240.0;
 
 const BEAM_ANIM_START: &str = "start";
 const BEAM_ANIM_MIDDLE: &str = "middle";
 const BEAM_ANIM_HEAD: &str = "head";
 
-/// One weapon. All archetypes share this class; `WeaponData` selects the
-/// behavior and the aim mode.
 #[derive(GodotClass)]
 #[class(init, base=Node2D)]
 pub struct Weapon {
     base: Base<Node2D>,
 
-    /// Set by `setup` before the weapon enters the tree.
     data: Option<Gd<WeaponData>>,
 
-    /// Provided by the weapon holder, which owns the inspector-wired Player.
     player: Option<Gd<Player>>,
 
     #[init(val = 1)]
@@ -76,8 +66,6 @@ pub struct Weapon {
     aim_warning_printed: bool,
 }
 
-/// Snapshot of a `.tres` so helpers don't hold the resource borrow while
-/// touching the manager or spawning nodes.
 #[derive(Clone)]
 struct WeaponSpec {
     display_name: GString,
@@ -127,14 +115,11 @@ impl Weapon {
         self.level = level.max(1);
     }
 
-    /// Called by the weapon holder before the node enters the tree. Children
-    /// and the tree are not available here, so only plain state is assigned.
     pub fn setup(&mut self, data: Gd<WeaponData>, level: i32, player: Gd<Player>) {
         self.data = Some(data);
         self.player = Some(player);
         self.level = level.max(1);
-        // Fire shortly after the level-up overlay closes instead of waiting a
-        // full cooldown.
+
         self.cooldown_timer = 0.3;
     }
 
@@ -149,16 +134,11 @@ impl Weapon {
 #[godot_api]
 impl INode2D for Weapon {
     fn ready(&mut self) {
-        // The manager and projectile layer may not have entered the tree yet
-        // depending on tree order, so failed lookups are retried on the first
-        // volley.
         self.resolve_manager();
         self.resolve_projectile_layer();
     }
 
     fn process(&mut self, delta: f64) {
-        // Let hits that were already paid for land even if the player died in
-        // the meantime.
         self.tick_delayed_hits(delta as f32);
 
         if self
@@ -352,7 +332,6 @@ impl Weapon {
                     .and_then(|manager| manager.bind().nearest_x(player_x))
                     .is_none()
                 {
-                    // No target: leave the cooldown at zero and retry next frame.
                     return;
                 }
                 total
@@ -385,7 +364,6 @@ impl Weapon {
         self.volley_gap = spec.volley_gap.max(0.0);
         self.cooldown_timer = ((spec.cooldown as f64) * (stats.cooldown as f64)).max(MIN_COOLDOWN);
 
-        // Fire the first shot (or the whole volley when the gap is zero).
         self.tick_volley(0.0);
     }
 
@@ -650,9 +628,6 @@ impl Weapon {
         flip_h: bool,
         follow_player: bool,
     ) {
-        // Player-attached effects inherit movement through the weapon node.
-        // World-space effects use the projectile layer so a strike explosion
-        // stays where the target was.
         let parent = if follow_player {
             None
         } else {
@@ -797,7 +772,6 @@ impl Weapon {
             return;
         };
 
-        // Remove from the back so the remaining indices stay valid.
         for index in due.into_iter().rev() {
             let hit = self.delayed_hits.remove(index);
             if hit.shake_strength > 0.0 && hit.shake_duration > 0.0 {

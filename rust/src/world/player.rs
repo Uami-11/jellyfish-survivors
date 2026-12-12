@@ -6,10 +6,8 @@ use godot::prelude::*;
 
 use crate::core::autoload;
 
-/// How long the player is invulnerable and flashing after a hit.
 const IFRAME_DURATION: f32 = 0.5;
 
-/// The player is a single point on the lane's x axis.
 #[derive(GodotClass)]
 #[class(init, base=Area2D)]
 pub struct Player {
@@ -29,7 +27,6 @@ pub struct Player {
     #[init(val = 100.0)]
     current_hp: f32,
 
-    /// `max_hp * Stats.max_hp`, recomputed when the loadout changes.
     #[init(val = 100.0)]
     effective_max_hp: f32,
 
@@ -43,15 +40,12 @@ pub struct Player {
     #[init(val = false)]
     dead: bool,
 
-    /// The next player level that grants the periodic healing bonus.
     #[init(val = 5)]
     next_level_heal: i32,
 
     #[export]
     sprite: OnEditor<Gd<AnimatedSprite2D>>,
 
-    /// The visual collision shape is also the source of truth for the
-    /// player's horizontal hitbox used by the 1D collision checks.
     #[export]
     hitbox: OnEditor<Gd<CollisionShape2D>>,
 
@@ -107,13 +101,11 @@ impl Player {
             .emit(self.current_hp, self.effective_max_hp);
 
         if self.current_hp <= 0.0 {
-            // Set this before emitting so a re-entrant hit can't emit twice.
             self.dead = true;
             events.signals().player_died().emit();
         }
     }
 
-    /// Encounter rewards restore the player completely without reviving them.
     pub fn heal_full(&mut self) {
         if self.dead {
             return;
@@ -183,7 +175,6 @@ impl IArea2D for Player {
     }
 
     fn process(&mut self, delta: f64) {
-        // Copy stats once per frame; weapons and pickups read their own.
         let speed = autoload::run_state(&self.base()).bind().stats().speed;
 
         if !self.dead {
@@ -263,8 +254,6 @@ impl Player {
         }
     }
 
-    /// Max-HP passives raise the cap and heal by the increase, so a Max HP
-    /// pick is never a dead card.
     fn on_loadout_changed(&mut self) {
         let stats = autoload::run_state(&self.base()).bind().stats();
         let new_max = self.max_hp * stats.max_hp;

@@ -5,13 +5,11 @@ use godot::prelude::*;
 use crate::core::autoload;
 use crate::enemies::enemy_manager::EnemyManager;
 
-/// Top-level gameplay glue. Later steps hang waves and meta flow off this.
 #[derive(GodotClass)]
 #[class(init, base=Node2D)]
 pub struct GameWorld {
     base: Base<Node2D>,
 
-    /// Assign the EnemyManager node in the inspector.
     #[export]
     manager: OnEditor<Gd<EnemyManager>>,
 
@@ -60,11 +58,9 @@ impl INode2D for GameWorld {
         }
 
         let events = autoload::events(&self.base());
-        // The holder's ready() runs before this because it is a child, so it is
-        // already listening. Fill the starter weapon in immediately.
+
         events.signals().loadout_changed().emit();
 
-        // Deferred because enemy_died is emitted from EnemyManager::process().
         let instance_id = self.base().instance_id();
         events
             .signals()
@@ -77,8 +73,6 @@ impl INode2D for GameWorld {
                 }
             });
 
-        // Deferred: player_died is emitted from inside EnemyManager::process,
-        // so binding the manager immediately here would panic.
         let instance_id = self.base().instance_id();
         events
             .signals()
@@ -109,7 +103,6 @@ impl INode2D for GameWorld {
             return;
         }
 
-        // TODO(step 7 debug): remove once the upgrade flow is tuned.
         if InputMap::singleton().has_action("debug_honey")
             && Input::singleton().is_action_just_pressed("debug_honey")
         {

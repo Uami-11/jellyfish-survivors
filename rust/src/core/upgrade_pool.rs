@@ -9,17 +9,16 @@ use crate::core::stats::Stats;
 use crate::data::passive_data::PassiveData;
 use crate::data::weapon_data::WeaponData;
 
-/// A brand-new weapon is the most valuable card in the early game.
 const NEW_WEAPON_WEIGHT: i32 = 100;
-/// Leveling an owned weapon is still common, but less pushy than a new one.
+
 const OWNED_WEAPON_WEIGHT: i32 = 60;
-/// Number of picks during which rolls guarantee new weapons.
+
 const INTRO_PICKS: i32 = 8;
-/// Number of cards shown per level-up.
+
 const CARDS_PER_ROLL: usize = 3;
-/// How many of those cards must be unowned weapons during the intro.
+
 const INTRO_WEAPON_CARDS: usize = 2;
-/// Maximum number of distinct weapons/passives in a run loadout.
+
 const MAX_WEAPONS: usize = 6;
 const MAX_PASSIVES: usize = 6;
 
@@ -31,7 +30,6 @@ pub enum ChoiceKind {
     PassiveLevel,
 }
 
-/// One card. Built by `UpgradePool::roll`, consumed by the level-up screen.
 #[derive(Clone)]
 pub struct Choice {
     pub kind: ChoiceKind,
@@ -53,11 +51,10 @@ struct RollSnapshot {
 struct Candidate {
     choice: Choice,
     weight: i32,
-    /// Unowned weapons are the only cards the intro rule may force.
+
     intro: bool,
 }
 
-/// Builds the three-card rolls from the authored weapon and passive resources.
 #[derive(GodotClass)]
 #[class(init, base=Node)]
 pub struct UpgradePool {
@@ -78,7 +75,6 @@ pub struct UpgradePool {
 
 #[godot_api]
 impl UpgradePool {
-    /// Roll three cards from the current run state.
     pub fn roll(&self) -> Vec<Choice> {
         let state = autoload::run_state(&self.base());
         let snapshot = {
@@ -92,8 +88,6 @@ impl UpgradePool {
         self.roll_from_snapshot(&snapshot)
     }
 
-    /// Apply a picked card. Deliberately emits no signals: callers finish the
-    /// state change, drop every borrow, and only then emit.
     pub fn apply_choice(&mut self, choice: &Choice) {
         let passives: Vec<Gd<PassiveData>> = self.passives.iter_shared().collect();
         let mut state = autoload::run_state(&self.base());
@@ -131,8 +125,6 @@ impl UpgradePool {
 }
 
 impl UpgradePool {
-    /// Pure core: reads a snapshot, never mutates run state. `select_indices`
-    /// below is the unit-tested part.
     fn roll_from_snapshot(&self, snapshot: &RollSnapshot) -> Vec<Choice> {
         let mut candidates = Vec::new();
 
@@ -195,7 +187,7 @@ fn weapon_candidate(weapon: &Gd<WeaponData>, snapshot: &RollSnapshot) -> Candida
     let (kind, subtitle, description, is_new, weight, intro) = match owned {
         Some(level) => (
             ChoiceKind::WeaponLevel,
-            format!("Lv {level} → {}", level + 1),
+            format!("Lv {level} -> {}", level + 1),
             next_weapon_milestone(&data, level),
             false,
             OWNED_WEAPON_WEIGHT,
@@ -235,7 +227,7 @@ fn passive_candidate(passive: &Gd<PassiveData>, snapshot: &RollSnapshot) -> Cand
     let (kind, subtitle, is_new) = match owned {
         Some(level) => (
             ChoiceKind::PassiveLevel,
-            format!("Lv {level} → {}", level + 1),
+            format!("Lv {level} -> {}", level + 1),
             false,
         ),
         None => (ChoiceKind::NewPassive, "NEW".to_string(), true),
@@ -256,8 +248,6 @@ fn passive_candidate(passive: &Gd<PassiveData>, snapshot: &RollSnapshot) -> Cand
     }
 }
 
-/// Description for the next weapon level. A milestone that lands on the next
-/// level is called out; otherwise the card advertises the normal damage growth.
 fn next_weapon_milestone(data: &WeaponData, level: i32) -> String {
     let next = level + 1;
     let mut parts = Vec::new();
@@ -305,8 +295,6 @@ fn description_or(value: &GString, fallback: &str) -> String {
     }
 }
 
-/// Weighted draw without replacement. The first `INTRO_PICKS` rolls reserve up
-/// to two cards for unowned weapons, so the intro always introduces weapons.
 fn select_indices(
     weights: &[i32],
     intro_flags: &[bool],

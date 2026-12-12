@@ -1,10 +1,6 @@
 use godot::classes::{ITileMapLayer, TileMapLayer};
 use godot::prelude::*;
 
-/// Keeps a small, camera-centered strip of lane tiles alive.
-///
-/// The TileMapLayer's TileSet and atlas coordinates are authored in the
-/// editor. Only the visible cell window is managed here.
 #[derive(GodotClass)]
 #[class(init, base=TileMapLayer)]
 pub struct WorldTiles {
@@ -36,7 +32,6 @@ pub struct WorldTiles {
     #[init(val = 32)]
     pub tile_size: i32,
 
-    /// Plain TileMapLayer used only for the bottom foreground border.
     #[export]
     foreground_layer: OnEditor<Gd<TileMapLayer>>,
 

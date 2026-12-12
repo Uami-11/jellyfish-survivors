@@ -146,8 +146,6 @@ impl LevelUpScreen {
     }
 
     fn roll(&mut self) {
-        // The pool builds every card before returning, so no RunState borrow is
-        // alive when the UI is touched below.
         let choices = autoload::upgrade_pool(&self.base()).bind().roll();
         if choices.is_empty() {
             godot_error!("LevelUpScreen: upgrade pool rolled no choices");
@@ -246,13 +244,10 @@ impl LevelUpScreen {
 
         let choice = self.choices[index].clone();
 
-        // apply_choice mutates RunState and recomputes Stats without emitting.
         autoload::upgrade_pool(&self.base())
             .bind_mut()
             .apply_choice(&choice);
 
-        // All state changes are done and borrows dropped, so the sync listeners
-        // can safely read RunState.
         let events = autoload::events(&self.base());
         let id = StringName::from(choice.id.as_str());
         events.signals().upgrade_chosen().emit(&id);

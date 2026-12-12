@@ -3,7 +3,6 @@ use godot::prelude::*;
 
 use crate::data::enemy_data::EnemyData;
 
-/// Signal bus. No logic, no state: just the signals every other system talks through.
 #[derive(GodotClass)]
 #[class(init, base=Node)]
 pub struct Events {
@@ -24,7 +23,6 @@ impl Events {
     #[signal]
     pub fn upgrade_chosen(upgrade_id: StringName);
 
-    /// The owned weapon set or any weapon level changed. Listeners re-sync.
     #[signal]
     pub fn loadout_changed();
 

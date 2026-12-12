@@ -6,7 +6,6 @@ use super::curves;
 use super::stats::Stats;
 use crate::core::autoload;
 
-/// Per-run state. GameWorld owns the lifetime: reset() at run start, tick() every frame.
 #[derive(GodotClass)]
 #[class(init, base=Node)]
 pub struct RunState {
@@ -27,11 +26,10 @@ pub struct RunState {
     #[init(val = 0)]
     kill_count: i32,
 
-    /// Weapon id -> owned level. Inserted at level 1 and never capped.
     owned_weapons: HashMap<String, i32>,
-    /// Passive id -> owned level. Inserted at level 1 and never capped.
+
     owned_passives: HashMap<String, i32>,
-    /// Level-ups resolved through the upgrade pool.
+
     #[init(val = 0)]
     picks_taken: i32,
 
@@ -141,17 +139,14 @@ impl RunState {
         self.picks_taken
     }
 
-    /// Add one level to a weapon, inserting it at level 1 when it is new.
     pub fn add_weapon_level(&mut self, id: &str) {
         *self.owned_weapons.entry(id.to_string()).or_insert(0) += 1;
     }
 
-    /// Add one level to a passive, inserting it at level 1 when it is new.
     pub fn add_passive_level(&mut self, id: &str) {
         *self.owned_passives.entry(id.to_string()).or_insert(0) += 1;
     }
 
-    /// Count a resolved level-up pick. The starter weapon does not count.
     pub fn register_pick(&mut self) {
         self.picks_taken += 1;
     }
@@ -166,8 +161,7 @@ impl RunState {
             self.level += 1;
             self.pending_level_ups += 1;
             self.xp_to_next = curves::xp_cost(self.level);
-            // Player level is a baseline power increase, independent of which
-            // card is selected on the level-up screen.
+
             self.stats.damage = Stats::level_damage_multiplier(self.level)
                 / Stats::level_damage_multiplier(self.level - 1)
                 * self.stats.damage;

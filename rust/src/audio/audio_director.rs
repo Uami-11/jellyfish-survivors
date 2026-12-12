@@ -293,8 +293,7 @@ impl AudioDirector {
         if self.debug_audio {
             godot_print!("Music requested: {key}");
         }
-        // A retry requests the same world track after the death fade-out. Do
-        // not treat that stopped/fading-out track as already active.
+
         if self.current_music == key
             && self.music_fade_in
             && self
