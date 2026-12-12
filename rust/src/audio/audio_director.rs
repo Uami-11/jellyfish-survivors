@@ -94,20 +94,8 @@ impl INode for AudioDirector {
             .connect_other(self, Self::on_enemy_died);
         events
             .signals()
-            .honey_collected()
-            .connect_other(self, Self::on_honey_collected);
-        events
-            .signals()
             .level_up_pending()
             .connect_other(self, Self::on_level_up_pending);
-        events
-            .signals()
-            .upgrade_chosen()
-            .connect_other(self, Self::on_upgrade_chosen);
-        events
-            .signals()
-            .player_hurt()
-            .connect_other(self, Self::on_player_hurt);
         events
             .signals()
             .player_died()
@@ -195,20 +183,8 @@ impl AudioDirector {
         self.request_sfx(id);
     }
 
-    fn on_honey_collected(&mut self, _amount: i64) {
-        self.request_sfx("pickup");
-    }
-
     fn on_level_up_pending(&mut self) {
         self.request_sfx("level_up");
-    }
-
-    fn on_upgrade_chosen(&mut self, _id: StringName) {
-        self.request_sfx("upgrade_pick");
-    }
-
-    fn on_player_hurt(&mut self, _current: f32, _max: f32) {
-        self.request_sfx("player_hurt");
     }
 
     fn on_player_died(&mut self) {

@@ -17,16 +17,13 @@
 [ext_resource type="SfxEntry" uid="uid://dfcxd4def8fv6" path="res://data/audio/hit.tres" id="sfx_hit"]
 [ext_resource type="SfxEntry" uid="uid://dh7repae6nwiw" path="res://data/audio/level_up.tres" id="sfx_level_up"]
 [ext_resource type="SfxEntry" uid="uid://c7wyw5n5bwyc5" path="res://data/audio/miniboss_die.tres" id="sfx_miniboss_die"]
-[ext_resource type="SfxEntry" uid="uid://bhvci4mggi53o" path="res://data/audio/pickup.tres" id="sfx_pickup"]
 [ext_resource type="SfxEntry" uid="uid://b4tt02b2tpchs" path="res://data/audio/player_death.tres" id="sfx_player_death"]
-[ext_resource type="SfxEntry" uid="uid://be6uv6hybq057" path="res://data/audio/player_hurt.tres" id="sfx_player_hurt"]
 [ext_resource type="SfxEntry" uid="uid://dn6j7mtylwjol" path="res://data/audio/shuriken.tres" id="sfx_shuriken"]
 [ext_resource type="SfxEntry" uid="uid://08eysdispqgv" path="res://data/audio/slash.tres" id="sfx_slash"]
 [ext_resource type="SfxEntry" uid="uid://bqj37nx6lworq" path="res://data/audio/ui_click.tres" id="sfx_ui_click"]
 [ext_resource type="SfxEntry" uid="uid://cksjdh0t1c3bs" path="res://data/audio/ui_confirm.tres" id="sfx_ui_confirm"]
-[ext_resource type="SfxEntry" uid="uid://cdvefa8e5pmum" path="res://data/audio/upgrade_pick.tres" id="sfx_upgrade_pick"]
 
 [node name="AudioDirector" type="AudioDirector" unique_id=1267089968]
-sfx_entries = Array[SfxEntry]([ExtResource("sfx_beam"), ExtResource("sfx_boss_beam"), ExtResource("sfx_boss_die"), ExtResource("sfx_boss_warning"), ExtResource("sfx_burst"), ExtResource("sfx_car_dash"), ExtResource("sfx_car_rev"), ExtResource("sfx_enemy_die"), ExtResource("sfx_explosion"), ExtResource("sfx_heart"), ExtResource("sfx_hit"), ExtResource("sfx_level_up"), ExtResource("sfx_miniboss_die"), ExtResource("sfx_pickup"), ExtResource("sfx_player_death"), ExtResource("sfx_player_hurt"), ExtResource("sfx_shuriken"), ExtResource("sfx_slash"), ExtResource("sfx_ui_click"), ExtResource("sfx_ui_confirm"), ExtResource("sfx_upgrade_pick")])
+sfx_entries = Array[SfxEntry]([ExtResource("sfx_beam"), ExtResource("sfx_boss_beam"), ExtResource("sfx_boss_die"), ExtResource("sfx_boss_warning"), ExtResource("sfx_burst"), ExtResource("sfx_car_dash"), ExtResource("sfx_car_rev"), ExtResource("sfx_enemy_die"), ExtResource("sfx_explosion"), ExtResource("sfx_heart"), ExtResource("sfx_hit"), ExtResource("sfx_level_up"), ExtResource("sfx_miniboss_die"), ExtResource("sfx_player_death"), ExtResource("sfx_shuriken"), ExtResource("sfx_slash"), ExtResource("sfx_ui_click"), ExtResource("sfx_ui_confirm")])
 music_entries = Array[MusicEntry]([ExtResource("music_menu"), ExtResource("music_world"), ExtResource("music_boss")])
 process_mode = 3

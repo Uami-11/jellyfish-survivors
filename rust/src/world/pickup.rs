@@ -73,7 +73,7 @@ impl Pickup {
 
 impl Pickup {
     fn refresh_visual(&mut self) {
-        let (scale, color) = if self.value >= 8 {
+        let (scale, _color) = if self.value >= 8 {
             (1.5, Color::from_rgb(1.0, 0.72, 0.1))
         } else if self.value >= 4 {
             (1.25, Color::from_rgb(1.0, 0.85, 0.2))
@@ -81,7 +81,6 @@ impl Pickup {
             (1.0, Color::from_rgb(1.0, 0.95, 0.45))
         };
         self.sprite.set_scale(Vector2::splat(scale));
-        self.sprite.set_modulate(color);
     }
 
     fn apply_position(&mut self) {
