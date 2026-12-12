@@ -57,29 +57,42 @@ impl IControl for LevelUpScreen {
         self.base_mut().set_process_mode(ProcessMode::ALWAYS);
         self.base_mut().set_visible(false);
         let events = autoload::events(&self.base());
+        let instance_id = self.base().instance_id();
         events
             .signals()
             .level_up_pending()
             .builder()
             .flags(ConnectFlags::DEFERRED)
-            .connect_other_mut(self, Self::on_level_up_pending);
-        events
-            .signals()
-            .player_died()
-            .connect_other(self, Self::on_player_died);
+            .connect(move || {
+                if let Ok(mut screen) = Gd::<LevelUpScreen>::try_from_instance_id(instance_id) {
+                    screen.bind_mut().on_level_up_pending();
+                }
+            });
+        let instance_id = self.base().instance_id();
+        events.signals().player_died().connect(move || {
+            if let Ok(mut screen) = Gd::<LevelUpScreen>::try_from_instance_id(instance_id) {
+                screen.bind_mut().on_player_died();
+            }
+        });
 
-        self.card1_button
-            .signals()
-            .pressed()
-            .connect_other(self, |screen| screen.pick(0));
-        self.card2_button
-            .signals()
-            .pressed()
-            .connect_other(self, |screen| screen.pick(1));
-        self.card3_button
-            .signals()
-            .pressed()
-            .connect_other(self, |screen| screen.pick(2));
+        let instance_id = self.base().instance_id();
+        self.card1_button.signals().pressed().connect(move || {
+            if let Ok(mut screen) = Gd::<LevelUpScreen>::try_from_instance_id(instance_id) {
+                screen.bind_mut().pick(0);
+            }
+        });
+        let instance_id = self.base().instance_id();
+        self.card2_button.signals().pressed().connect(move || {
+            if let Ok(mut screen) = Gd::<LevelUpScreen>::try_from_instance_id(instance_id) {
+                screen.bind_mut().pick(1);
+            }
+        });
+        let instance_id = self.base().instance_id();
+        self.card3_button.signals().pressed().connect(move || {
+            if let Ok(mut screen) = Gd::<LevelUpScreen>::try_from_instance_id(instance_id) {
+                screen.bind_mut().pick(2);
+            }
+        });
     }
 
     fn process(&mut self, delta: f64) {
@@ -265,6 +278,10 @@ impl LevelUpScreen {
 
     fn close(&mut self) {
         self.open = false;
+        self.choices.clear();
+        self.lockout = 0.0;
+        self.auto_pick_timer = 0.0;
+        self.last_countdown_second = 0;
         self.base_mut().set_visible(false);
         self.set_countdown(0);
     }

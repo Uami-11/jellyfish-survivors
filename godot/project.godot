@@ -12,7 +12,7 @@ config_version=5
 
 config/name="1d Vamp"
 config/description="vampire"
-run/main_scene="uid://bt7qhllssu0vv"
+run/main_scene="uid://dmainmenu000001"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

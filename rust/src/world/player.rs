@@ -110,10 +110,15 @@ impl INode2D for Player {
         self.current_hp = self.effective_max_hp;
         self.apply_facing();
 
+        let instance_id = self.base().instance_id();
         autoload::events(&self.base())
             .signals()
             .loadout_changed()
-            .connect_other(self, Self::on_loadout_changed);
+            .connect(move || {
+                if let Ok(mut player) = Gd::<Player>::try_from_instance_id(instance_id) {
+                    player.bind_mut().on_loadout_changed();
+                }
+            });
     }
 
     fn process(&mut self, delta: f64) {

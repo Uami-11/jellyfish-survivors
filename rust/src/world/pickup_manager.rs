@@ -72,10 +72,12 @@ impl PickupManager {
 impl INode2D for PickupManager {
     fn ready(&mut self) {
         let events = autoload::events(&self.base());
-        events
-            .signals()
-            .enemy_died()
-            .connect_other(self, Self::on_enemy_died);
+        let instance_id = self.base().instance_id();
+        events.signals().enemy_died().connect(move |x, data| {
+            if let Ok(mut manager) = Gd::<PickupManager>::try_from_instance_id(instance_id) {
+                manager.bind_mut().on_enemy_died(x, data);
+            }
+        });
     }
 
     fn process(&mut self, delta: f64) {

@@ -23,10 +23,15 @@ pub struct WeaponHolder {
 #[godot_api]
 impl INode2D for WeaponHolder {
     fn ready(&mut self) {
+        let instance_id = self.base().instance_id();
         autoload::events(&self.base())
             .signals()
             .loadout_changed()
-            .connect_other(self, Self::on_loadout_changed);
+            .connect(move || {
+                if let Ok(mut holder) = Gd::<WeaponHolder>::try_from_instance_id(instance_id) {
+                    holder.bind_mut().on_loadout_changed();
+                }
+            });
     }
 }
 

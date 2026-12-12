@@ -2,6 +2,7 @@ use godot::classes::{Control, IControl, Label, ProgressBar};
 use godot::prelude::*;
 
 use crate::core::autoload;
+use crate::ui::util::format_elapsed_time;
 
 #[derive(GodotClass)]
 #[class(init, base=Control)]
@@ -52,7 +53,7 @@ impl IControl for Hud {
             self.last_kills = kills;
         }
         if second != self.last_second {
-            let text = format!("{:02}:{:02}", second / 60, second % 60);
+            let text = format_elapsed_time(second as f64);
             self.timer_label.set_text(&text);
             self.last_second = second;
         }
