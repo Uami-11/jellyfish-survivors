@@ -1,0 +1,15 @@
+[gd_resource type="WeaponData" format=3 uid="uid://d1h8q2m7v4lax"]
+
+[ext_resource type="SpriteFrames" uid="uid://bjxus8kdg33fm" path="res://data/weapons/heart_bullet/heart_bullet_frames.tres" id="1_h8q2m"]
+
+[resource]
+id = &"heart_bullet"
+display_name = "Heart Bullet"
+archetype = 1
+aim = 2
+base_damage = 8.0
+cooldown = 0.9
+knockback = 4.0
+sprite_frames = ExtResource("1_h8q2m")
+anim_fps = 12.0
+lifetime = 1.5

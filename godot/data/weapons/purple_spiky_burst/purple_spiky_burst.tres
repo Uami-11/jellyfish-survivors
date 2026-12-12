@@ -1,0 +1,15 @@
+[gd_resource type="WeaponData" format=3 uid="uid://c4qar2y6k1v7m"]
+
+[ext_resource type="SpriteFrames" uid="uid://cdi3hpl17pefu" path="res://data/weapons/purple_spiky_burst/purple_spiky_burst_frames.tres" id="1_p9r2y"]
+
+[resource]
+id = &"purple_spiky_burst"
+display_name = "Purple Spiky Burst"
+archetype = 4
+aim = 4
+base_damage = 9.0
+cooldown = 1.4
+area = 36.0
+sprite_frames = ExtResource("1_p9r2y")
+anim_fps = 24.0
+hit_frame = 3
