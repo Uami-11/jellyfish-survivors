@@ -454,7 +454,7 @@ impl Weapon {
             spec.visual_scale,
         );
         let world_x = player_x + dir * reach * 0.5;
-        self.spawn_effect(spec, &spec.anim, world_x, scale, dir < 0.0);
+        self.spawn_effect(spec, &spec.anim, world_x, scale, dir < 0.0, true);
     }
 
     fn fire_pulse(&mut self, spec: &WeaponSpec, stats: &Stats, player_x: f32, damage: f32) {
@@ -477,7 +477,7 @@ impl Weapon {
             1.0
         };
         let scale = Vector2::splat(fitted * spec.visual_scale);
-        self.spawn_effect(spec, &spec.anim, player_x, scale, false);
+        self.spawn_effect(spec, &spec.anim, player_x, scale, false, true);
     }
 
     fn fire_strike(&mut self, spec: &WeaponSpec, stats: &Stats, index: i32, damage: f32) {
@@ -504,7 +504,7 @@ impl Weapon {
             1.0
         };
         let scale = Vector2::splat(fitted * spec.visual_scale);
-        self.spawn_effect(spec, &spec.anim, target_x, scale, false);
+        self.spawn_effect(spec, &spec.anim, target_x, scale, false, false);
     }
 
     fn fire_beam(
@@ -571,11 +571,17 @@ impl Weapon {
         world_x: f32,
         scale: Vector2,
         flip_h: bool,
+        follow_player: bool,
     ) {
-        // Prefer the world-space layer so a strike explosion or beam does not
-        // slide with the player. Without it, fall back to this node.
-        self.resolve_projectile_layer();
-        let parent = self.projectile_layer.clone();
+        // Player-attached effects inherit movement through the weapon node.
+        // World-space effects use the projectile layer so a strike explosion
+        // stays where the target was.
+        let parent = if follow_player {
+            None
+        } else {
+            self.resolve_projectile_layer();
+            self.projectile_layer.clone()
+        };
         let parent_origin = match &parent {
             Some(layer) => layer.get_global_position(),
             None => self.base().get_global_position(),
@@ -650,6 +656,7 @@ impl Weapon {
             player_x + dir * start_width * 0.5,
             Vector2::splat(scale),
             dir < 0.0,
+            true,
         );
         self.spawn_effect(
             spec,
@@ -657,6 +664,7 @@ impl Weapon {
             player_x + dir * (reach - head_width * 0.5),
             Vector2::splat(scale),
             dir < 0.0,
+            true,
         );
 
         let middle_length = reach - start_width - head_width;
@@ -668,6 +676,7 @@ impl Weapon {
                 player_x + dir * (start_width + middle_length * 0.5),
                 middle_scale,
                 dir < 0.0,
+                true,
             );
         }
     }
