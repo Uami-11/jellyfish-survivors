@@ -1,0 +1,18 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://d01nmqfogddu3"]
+
+[ext_resource type="Texture2D" uid="uid://ctpnsy70cyg5m" path="res://assets/sprites/baibhav/The assets/Beep beep2.png" id="1_rv0xu"]
+[ext_resource type="Texture2D" uid="uid://darrsq06lul33" path="res://assets/sprites/baibhav/The assets/Beep beep.png" id="2_3ega4"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_rv0xu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_3ega4")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]

@@ -1,6 +1,6 @@
 [gd_resource type="EnemyData" format=3 uid="uid://yvrdex6u7hj7"]
 
-[ext_resource type="Texture2D" uid="uid://biua53say6l7n" path="res://assets/sprites/placeholder_bear/bear.png" id="1_mouse"]
+[ext_resource type="SpriteFrames" uid="uid://cv8240svxnemh" path="res://data/enemies/mouse/mouse_frames.tres" id="1_2yn3s"]
 
 [resource]
 id = &"mouse"
@@ -13,7 +13,7 @@ honey_value = 4
 threat_cost = 0.5
 spawn_weight = 3.0
 unlock_time = 15.0
-texture = ExtResource("1_mouse")
+sprite_frames = ExtResource("1_2yn3s")
 y_jitter = 6.0
 pack_min = 3
 pack_max = 5

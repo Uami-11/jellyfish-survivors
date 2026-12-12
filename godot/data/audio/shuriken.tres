@@ -1,0 +1,7 @@
+[gd_resource type="SfxEntry" format=3 uid="uid://dn6j7mtylwjol"]
+
+[ext_resource type="AudioStream" uid="uid://c1isdiwfpw6fm" path="res://assets/audio/sfx/shuriken.wav" id="1_e7dhy"]
+
+[resource]
+id = &"shuriken"
+streams = Array[AudioStream]([ExtResource("1_e7dhy")])

@@ -1,8 +1,11 @@
 [gd_resource type="PassiveData" format=3 uid="uid://cu6ip20a5q32m"]
 
+[ext_resource type="Texture2D" uid="uid://cmdo6ivshx0h8" path="res://data/passives/healh_icon.png" id="1_8tjnc"]
+
 [resource]
 id = &"battery_pack"
-display_name = "Increase Health"
-description = "+12% maximum HP"
+display_name = "Health"
+description = "+12% HP"
+icon = ExtResource("1_8tjnc")
 stat = 5
 per_level = 0.12

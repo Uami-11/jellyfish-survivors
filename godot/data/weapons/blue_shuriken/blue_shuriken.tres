@@ -1,10 +1,12 @@
 [gd_resource type="WeaponData" format=3 uid="uid://b7s3n5w1t8c2r"]
 
+[ext_resource type="Texture2D" uid="uid://dh2ohq02bgwr2" path="res://assets/sprites/attacks/shuriken.png" id="1_j33d6"]
 [ext_resource type="SpriteFrames" uid="uid://d2rd2s4g3axon" path="res://data/weapons/blue_shuriken/blue_shuriken_frames.tres" id="1_s3n5w"]
 
 [resource]
 id = &"blue_shuriken"
 display_name = "Blue Shuriken"
+icon = ExtResource("1_j33d6")
 archetype = 1
 aim = 1
 base_damage = 6.0
@@ -17,3 +19,4 @@ count = 2
 pierce = 1
 speed = 220.0
 volley_gap = 0.05
+fire_sfx = &"shuriken"

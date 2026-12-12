@@ -1,10 +1,18 @@
 [gd_scene format=3 uid="uid://by4xkboum2wsq"]
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_gj13c"]
-size = Vector2(32, 32)
-
-[node name="Enemy" type="Enemy" unique_id=777957001 node_paths=PackedStringArray("sprite")]
+[node name="Enemy" type="Enemy" unique_id=777957001 node_paths=PackedStringArray("sprite", "beam_start", "beam_middle", "beam_head")]
 sprite = NodePath("Sprite2D")
+beam_start = NodePath("BeamStart")
+beam_middle = NodePath("BeamMiddle")
+beam_head = NodePath("BeamHead")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1320344152]
-texture = SubResource("PlaceholderTexture2D_gj13c")
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1320344152]
+
+[node name="BeamStart" type="AnimatedSprite2D" parent="." unique_id=1320344153]
+visible = false
+
+[node name="BeamMiddle" type="AnimatedSprite2D" parent="." unique_id=1320344154]
+visible = false
+
+[node name="BeamHead" type="AnimatedSprite2D" parent="." unique_id=1320344155]
+visible = false

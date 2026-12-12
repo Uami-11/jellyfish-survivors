@@ -1,0 +1,21 @@
+[gd_resource type="EnemyData" format=3 uid="uid://bwdshr8nwhulw"]
+
+[ext_resource type="SpriteFrames" uid="uid://17rbfvox6xj7" path="res://data/enemies/boss_human/boss_human_frames.tres" id="1_c3qaf"]
+[ext_resource type="SpriteFrames" uid="uid://b7byylhagkhox" path="res://data/enemies/boss_human/boss_beam_frames.tres" id="1_eon0d"]
+
+[resource]
+id = &"boss_human"
+display_name = "Boss Human"
+max_hp = 4000.0
+speed = 20.0
+contact_damage = 20.0
+half_width = 14.0
+honey_value = 1000
+sprite_frames = ExtResource("1_c3qaf")
+anim_fps = 5.0
+behavior = 2
+tier = 2
+knockback_resist = 1.0
+attack_gap = 1.2
+beam_sprite_frames = ExtResource("1_eon0d")
+beam_duration = 0.4

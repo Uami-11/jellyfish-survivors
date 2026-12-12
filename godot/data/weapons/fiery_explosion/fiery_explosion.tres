@@ -1,10 +1,12 @@
 [gd_resource type="WeaponData" format=3 uid="uid://d06d3mt6ysb5"]
 
+[ext_resource type="Texture2D" uid="uid://20f35f40evrt" path="res://assets/sprites/attacks/fiery.png" id="1_76bpy"]
 [ext_resource type="SpriteFrames" uid="uid://b076h06vv325d" path="res://data/weapons/fiery_explosion/fiery_explosion_frames.tres" id="1_f1x5j"]
 
 [resource]
 id = &"fiery_explosion"
 display_name = "Fiery Explosion"
+icon = ExtResource("1_76bpy")
 archetype = 3
 aim = 3
 base_damage = 14.0
@@ -15,3 +17,4 @@ sprite_frames = ExtResource("1_f1x5j")
 anim_fps = 24.0
 volley_gap = 0.15
 hit_frame = 5
+fire_sfx = &"explosion"

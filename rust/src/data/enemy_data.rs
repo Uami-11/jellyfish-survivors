@@ -1,4 +1,4 @@
-use godot::classes::{Resource, Texture2D};
+use godot::classes::{Resource, SpriteFrames};
 use godot::prelude::*;
 
 /// Behavior archetypes. Step 2 only needs the basic walker; later steps add
@@ -64,9 +64,16 @@ pub struct EnemyData {
     #[init(val = 0.0)]
     pub unlock_time: f64,
 
-    /// Placeholder until real art exists; applied to the enemy sprite if set.
     #[export]
-    pub texture: Option<Gd<Texture2D>>,
+    pub sprite_frames: OnEditor<Gd<SpriteFrames>>,
+
+    #[export]
+    #[init(val = StringName::from("default"))]
+    pub anim: StringName,
+
+    #[export]
+    #[init(val = 0.0)]
+    pub anim_fps: f32,
 
     #[export]
     pub behavior: EnemyBehavior,
@@ -119,7 +126,7 @@ pub struct EnemyData {
     #[init(val = 0.4)]
     pub turn_pause: f32,
 
-    #[export_group(name = "Boss")]
+    #[export_group(name = "Beam Boss")]
     #[export]
     #[init(val = 130.0)]
     pub preferred_range: f32,
@@ -129,34 +136,41 @@ pub struct EnemyData {
     pub attack_gap: f32,
 
     #[export]
-    #[init(val = 170.0)]
-    pub sweep_reach: f32,
+    pub beam_sprite_frames: OnEditor<Gd<SpriteFrames>>,
 
     #[export]
     #[init(val = 1.0)]
-    pub sweep_telegraph: f32,
+    pub beam_scale: f32,
 
     #[export]
-    #[init(val = 15.0)]
-    pub sweep_damage: f32,
+    #[init(val = 300.0)]
+    pub beam_reach: f32,
 
     #[export]
-    #[init(val = 3)]
-    pub column_count: i32,
+    #[init(val = 1.0)]
+    pub beam_telegraph: f32,
 
     #[export]
-    #[init(val = 48.0)]
-    pub column_spacing: f32,
+    #[init(val = 0.4)]
+    pub beam_duration: f32,
 
     #[export]
-    #[init(val = 20.0)]
-    pub column_width: f32,
+    #[init(val = 30.0)]
+    pub beam_damage: f32,
 
     #[export]
-    #[init(val = 0.9)]
-    pub column_telegraph: f32,
+    #[init(val = 5.0)]
+    pub beam_anim_fps: f32,
 
     #[export]
-    #[init(val = 25.0)]
-    pub column_damage: f32,
+    #[init(val = StringName::from("start"))]
+    pub beam_start_anim: StringName,
+
+    #[export]
+    #[init(val = StringName::from("middle"))]
+    pub beam_middle_anim: StringName,
+
+    #[export]
+    #[init(val = StringName::from("head"))]
+    pub beam_head_anim: StringName,
 }

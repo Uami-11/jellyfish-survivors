@@ -1,0 +1,33 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://b3heyfu7r216y"]
+
+[ext_resource type="Texture2D" uid="uid://b6i8n0mqqj07q" path="res://assets/sprites/baibhav/The assets/Jelly boi2.png" id="1_3xiq8"]
+[ext_resource type="Texture2D" uid="uid://ctfgsw4ua1on6" path="res://assets/sprites/baibhav/The assets/Jelly boi3.png" id="2_wwyc7"]
+[ext_resource type="Texture2D" uid="uid://cw8x2tomeyuf3" path="res://assets/sprites/baibhav/The assets/Jelly boi.png" id="3_ntlth"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_3xiq8")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_wwyc7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_3xiq8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ntlth")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_3xiq8")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}]

@@ -192,7 +192,7 @@ impl LevelUpScreen {
         } else {
             Color::WHITE
         };
-        icon.set_modulate(color);
+        icon.set_modulate(Color::WHITE);
         title.set_modulate(color);
         subtitle.set_modulate(color);
     }

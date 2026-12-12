@@ -1,0 +1,5 @@
+[gd_resource type="SfxEntry" format=3 uid="uid://bqj37nx6lworq"]
+
+[resource]
+id = &"ui_click"
+streams = Array[AudioStream]([null])

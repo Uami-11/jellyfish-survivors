@@ -1,0 +1,7 @@
+[gd_resource type="SfxEntry" format=3 uid="uid://dfcxd4def8fv6"]
+
+[ext_resource type="AudioStream" uid="uid://bp77ypt1ve4np" path="res://assets/audio/sfx/hit.wav.wav" id="1_cuiam"]
+
+[resource]
+id = &"hit"
+streams = Array[AudioStream]([ExtResource("1_cuiam")])

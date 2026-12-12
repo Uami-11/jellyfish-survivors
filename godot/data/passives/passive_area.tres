@@ -1,8 +1,11 @@
 [gd_resource type="PassiveData" format=3 uid="uid://bep5le1woy1bb"]
 
+[ext_resource type="Texture2D" uid="uid://dcdlwtrifdba3" path="res://data/passives/area_icon.png" id="1_hbpqk"]
+
 [resource]
 id = &"storage_upgrade"
 display_name = "Expand Weapon Area"
 description = "+10% weapon area"
+icon = ExtResource("1_hbpqk")
 stat = 2
 per_level = 0.1

@@ -1,12 +1,21 @@
 [gd_scene format=3 uid="uid://bvyvj0esbebv1"]
 
-[ext_resource type="Texture2D" uid="uid://4vdg4mc1vm0m" path="res://scenes/characters/player/placeholder.tres" id="1_7uws0"]
+[ext_resource type="SpriteFrames" uid="uid://b3heyfu7r216y" path="res://scenes/characters/player/player_frames.tres" id="1_frames"]
 
-[node name="Player" type="Player" unique_id=937224264 node_paths=PackedStringArray("sprite")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player_hitbox"]
+size = Vector2(6.5, 20)
+
+[node name="Player" type="Player" unique_id=937224264 node_paths=PackedStringArray("sprite", "hitbox")]
 sprite = NodePath("Sprite2D")
+hitbox = NodePath("CollisionShape2D")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1192327439]
-texture = ExtResource("1_7uws0")
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1192327439]
+sprite_frames = ExtResource("1_frames")
+animation = &"walk"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2000000002]
+position = Vector2(-2, 6)
+shape = SubResource("RectangleShape2D_player_hitbox")
 
 [node name="Weapons" type="Node2D" parent="." unique_id=947914148]
 position = Vector2(16, 16)

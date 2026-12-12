@@ -142,4 +142,7 @@ pub struct WeaponData {
     #[export]
     #[init(val = 0)]
     pub hit_frame: i32,
+
+    #[export]
+    pub fire_sfx: StringName,
 }

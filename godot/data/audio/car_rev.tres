@@ -1,0 +1,7 @@
+[gd_resource type="SfxEntry" format=3 uid="uid://c38r7g7r70cgu"]
+
+[ext_resource type="AudioStream" uid="uid://ckqk4xuxpnfsm" path="res://assets/audio/sfx/car_rev.wav" id="1_ppvbo"]
+
+[resource]
+id = &"car_rev"
+streams = Array[AudioStream]([ExtResource("1_ppvbo")])

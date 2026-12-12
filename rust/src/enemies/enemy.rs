@@ -1,6 +1,7 @@
-use godot::classes::{Node2D, Sprite2D};
+use godot::classes::{AnimatedSprite2D, INode2D, Node2D, SpriteFrames};
 use godot::prelude::*;
 
+use crate::core::autoload;
 use crate::data::enemy_data::{EnemyBehavior, EnemyData};
 
 /// How long the white hit flash lasts.
@@ -35,10 +36,8 @@ enum BossState {
     #[default]
     Approach,
     Idle,
-    SweepTelegraph,
-    SweepFire,
-    ColumnTelegraph,
-    ColumnFire,
+    BeamTelegraph,
+    BeamFire,
 }
 
 /// One active bear. The manager owns it and calls `tick`; the enemy never calls
@@ -49,12 +48,36 @@ pub struct Enemy {
     base: Base<Node2D>,
 
     #[export]
-    sprite: OnEditor<Gd<Sprite2D>>,
+    sprite: OnEditor<Gd<AnimatedSprite2D>>,
+
+    #[export]
+    beam_start: OnEditor<Gd<AnimatedSprite2D>>,
+
+    #[export]
+    beam_middle: OnEditor<Gd<AnimatedSprite2D>>,
+
+    #[export]
+    beam_head: OnEditor<Gd<AnimatedSprite2D>>,
+
+    #[export]
+    #[init(val = 28.0)]
+    health_bar_width: f32,
+
+    #[export]
+    #[init(val = 2.0)]
+    health_bar_height: f32,
+
+    #[export]
+    #[init(val = -24.0)]
+    health_bar_y: f32,
 
     data: Option<Gd<EnemyData>>,
 
     #[init(val = 0.0)]
     hp: f32,
+
+    #[init(val = 0.0)]
+    max_hp: f32,
 
     #[init(val = 0.0)]
     scaled_contact_damage: f32,
@@ -95,8 +118,7 @@ pub struct Enemy {
     attack_direction: f32,
     dash_speed: f32,
     dash_travelled: f32,
-    next_boss_attack_sweep: bool,
-    boss_columns: Vec<f32>,
+    beam_direction: f32,
 }
 
 #[godot_api]
@@ -110,15 +132,28 @@ impl Enemy {
         hp_multiplier: f32,
         damage_multiplier: f32,
     ) {
-        {
+        let (frames, anim, anim_fps, behavior) = {
             let data = data.bind();
             self.hp = data.max_hp * hp_multiplier.max(0.0);
+            self.max_hp = self.hp;
             self.scaled_contact_damage = data.contact_damage * damage_multiplier.max(0.0);
+            (
+                (*data.sprite_frames).clone(),
+                data.anim.clone(),
+                data.anim_fps,
+                data.behavior,
+            )
+        };
 
-            if let Some(texture) = data.texture.as_ref() {
-                self.sprite.set_texture(texture);
-            }
-        }
+        self.sprite.set_sprite_frames(&frames);
+        self.sprite.set_animation(&anim);
+        let base_fps = frames.get_animation_speed(&anim) as f32;
+        self.sprite.set_speed_scale(if anim_fps > 0.0 {
+            anim_fps / base_fps.max(0.001)
+        } else {
+            1.0
+        });
+        self.sprite.play();
 
         self.x = x;
         self.damage_multiplier = damage_multiplier.max(0.0);
@@ -135,11 +170,15 @@ impl Enemy {
         self.attack_direction = 0.0;
         self.dash_speed = 0.0;
         self.dash_travelled = 0.0;
-        self.next_boss_attack_sweep = true;
-        self.boss_columns.clear();
+        self.beam_direction = 0.0;
+        self.hide_beam();
         self.sprite.set_modulate(Color::WHITE);
+        self.base_mut().queue_redraw();
 
         self.data = Some(data);
+        if behavior == EnemyBehavior::BeamBoss {
+            self.configure_beam();
+        }
         self.apply_transform();
     }
 
@@ -180,7 +219,7 @@ impl Enemy {
 
         let speed = self.data.as_ref().map_or(0.0, |data| data.bind().speed);
         self.x += self.move_dir * speed * self.slow_multiplier * delta;
-        self.sprite.set_flip_h(player_x < self.x);
+        self.set_sprite_flip(player_x < self.x);
     }
 
     fn tick_charger(&mut self, delta: f32, player_x: f32, attacks: &mut Vec<AttackBox>) {
@@ -199,7 +238,7 @@ impl Enemy {
             ChargerState::Enter => {
                 let direction = (player_x - self.x).signum();
                 self.x += direction * enter_speed * delta;
-                self.sprite.set_flip_h(direction < 0.0);
+                self.set_sprite_flip(direction < 0.0);
                 if (player_x - self.x).abs() <= stage_distance {
                     self.charger_state = ChargerState::Rev;
                     self.state_timer = rev_time;
@@ -212,7 +251,7 @@ impl Enemy {
                 }
             }
             ChargerState::Rev => {
-                self.sprite.set_flip_h(self.attack_direction < 0.0);
+                self.set_sprite_flip(self.attack_direction < 0.0);
                 self.state_timer -= delta;
                 let pulse = 0.35 + (self.state_timer * 18.0).sin().abs() * 0.65;
                 self.sprite
@@ -225,7 +264,7 @@ impl Enemy {
                 }
             }
             ChargerState::Dash => {
-                self.sprite.set_flip_h(self.attack_direction < 0.0);
+                self.set_sprite_flip(self.attack_direction < 0.0);
                 self.dash_speed = (self.dash_speed + dash_speed * 3.0 * delta).min(dash_speed);
                 let movement = self.dash_speed * delta;
                 let old_x = self.x;
@@ -244,7 +283,7 @@ impl Enemy {
                 }
             }
             ChargerState::Brake => {
-                self.sprite.set_flip_h(self.attack_direction < 0.0);
+                self.set_sprite_flip(self.attack_direction < 0.0);
                 self.x += self.attack_direction * self.dash_speed * delta;
                 self.dash_speed *= (-8.0 * delta).exp();
                 if self.dash_speed < 5.0 {
@@ -267,14 +306,10 @@ impl Enemy {
         let speed = values.speed;
         let preferred_range = values.preferred_range;
         let attack_gap = values.attack_gap;
-        let sweep_reach = values.sweep_reach;
-        let sweep_telegraph = values.sweep_telegraph;
-        let sweep_damage = values.sweep_damage;
-        let column_count = values.column_count.max(1);
-        let column_spacing = values.column_spacing;
-        let column_width = values.column_width;
-        let column_telegraph = values.column_telegraph;
-        let column_damage = values.column_damage;
+        let beam_reach = values.beam_reach;
+        let beam_telegraph = values.beam_telegraph;
+        let beam_duration = values.beam_duration;
+        let beam_damage = values.beam_damage;
         drop(values);
 
         match self.boss_state {
@@ -286,68 +321,43 @@ impl Enemy {
                     self.boss_state = BossState::Idle;
                     self.state_timer = attack_gap;
                 }
-                self.sprite.set_flip_h(distance < 0.0);
+                self.set_sprite_flip(distance < 0.0);
             }
             BossState::Idle => {
                 self.state_timer -= delta;
                 if self.state_timer <= 0.0 && (player_x - self.x).abs() <= 220.0 {
-                    if self.next_boss_attack_sweep {
-                        self.attack_direction = (player_x - self.x).signum();
-                        if self.attack_direction == 0.0 {
-                            self.attack_direction = 1.0;
-                        }
-                        self.boss_state = BossState::SweepTelegraph;
-                        self.state_timer = sweep_telegraph;
-                    } else {
-                        self.boss_columns.clear();
-                        self.boss_columns.push(player_x);
-                        for index in 1..column_count {
-                            let side = if index % 2 == 0 { 1.0 } else { -1.0 };
-                            self.boss_columns
-                                .push(player_x + side * column_spacing * index as f32);
-                        }
-                        self.boss_state = BossState::ColumnTelegraph;
-                        self.state_timer = column_telegraph;
+                    self.beam_direction = (player_x - self.x).signum();
+                    if self.beam_direction == 0.0 {
+                        self.beam_direction = 1.0;
                     }
+                    self.boss_state = BossState::BeamTelegraph;
+                    self.state_timer = beam_telegraph;
                     self.sprite
                         .set_modulate(Color::from_rgba(1.0, 0.35, 0.35, 1.0));
+                    self.show_beam(beam_reach, false);
+                    autoload::events(&self.base())
+                        .signals()
+                        .sfx_requested()
+                        .emit(&StringName::from("boss_beam"));
                 }
             }
-            BossState::SweepTelegraph => {
+            BossState::BeamTelegraph => {
                 self.state_timer -= delta;
+                self.show_beam(beam_reach, true);
                 if self.state_timer <= 0.0 {
-                    self.boss_state = BossState::SweepFire;
-                    self.state_timer = 0.4;
+                    self.boss_state = BossState::BeamFire;
+                    self.state_timer = beam_duration;
                 }
             }
-            BossState::SweepFire => {
+            BossState::BeamFire => {
                 self.state_timer -= delta;
-                let end = self.x + self.attack_direction * sweep_reach;
+                self.show_beam(beam_reach, false);
+                let end = self.x + self.beam_direction * beam_reach;
                 attacks.push(AttackBox {
                     x1: self.x.min(end),
                     x2: self.x.max(end),
-                    damage: sweep_damage,
+                    damage: beam_damage,
                 });
-                if self.state_timer <= 0.0 {
-                    self.finish_boss_attack(attack_gap);
-                }
-            }
-            BossState::ColumnTelegraph => {
-                self.state_timer -= delta;
-                if self.state_timer <= 0.0 {
-                    self.boss_state = BossState::ColumnFire;
-                    self.state_timer = 0.3;
-                }
-            }
-            BossState::ColumnFire => {
-                self.state_timer -= delta;
-                for &column in &self.boss_columns {
-                    attacks.push(AttackBox {
-                        x1: column - column_width * 0.5,
-                        x2: column + column_width * 0.5,
-                        damage: column_damage,
-                    });
-                }
                 if self.state_timer <= 0.0 {
                     self.finish_boss_attack(attack_gap);
                 }
@@ -356,10 +366,10 @@ impl Enemy {
     }
 
     fn finish_boss_attack(&mut self, attack_gap: f32) {
-        self.next_boss_attack_sweep = !self.next_boss_attack_sweep;
         self.boss_state = BossState::Idle;
         self.state_timer = attack_gap;
         self.sprite.set_modulate(Color::WHITE);
+        self.hide_beam();
     }
 
     /// Returns `true` when this hit killed the enemy. The manager removes it.
@@ -370,6 +380,7 @@ impl Enemy {
         }
 
         self.hp = (self.hp - amount).max(0.0);
+        self.base_mut().queue_redraw();
         self.flash_timer = HIT_FLASH_DURATION;
         self.sprite.set_modulate(HIT_FLASH_COLOR);
 
@@ -468,7 +479,132 @@ impl Enemy {
     }
 }
 
+#[godot_api]
+impl INode2D for Enemy {
+    fn draw(&mut self) {
+        let width = self.health_bar_width.max(1.0);
+        let height = self.health_bar_height.max(1.0);
+        let ratio = (self.hp / self.max_hp.max(0.001)).clamp(0.0, 1.0);
+        let x = -width * 0.5;
+        let y = self.health_bar_y;
+
+        self.base_mut().draw_rect(
+            Rect2::new(Vector2::new(x, y), Vector2::new(width, height)),
+            Color::from_rgba(0.08, 0.02, 0.02, 0.95),
+        );
+        if ratio > 0.0 {
+            self.base_mut().draw_rect(
+                Rect2::new(Vector2::new(x, y), Vector2::new(width * ratio, height)),
+                Color::from_rgba(0.9, 0.08, 0.08, 1.0),
+            );
+        }
+    }
+}
+
 impl Enemy {
+    fn configure_beam(&mut self) {
+        let data = self.data.as_ref().unwrap().bind();
+        let frames = (*data.beam_sprite_frames).clone();
+        let fps = data.beam_anim_fps;
+        let start_anim = data.beam_start_anim.clone();
+        let middle_anim = data.beam_middle_anim.clone();
+        let head_anim = data.beam_head_anim.clone();
+        drop(data);
+
+        Self::configure_beam_sprite(&mut self.beam_start, &frames, &start_anim, fps);
+        Self::configure_beam_sprite(&mut self.beam_middle, &frames, &middle_anim, fps);
+        Self::configure_beam_sprite(&mut self.beam_head, &frames, &head_anim, fps);
+    }
+
+    fn configure_beam_sprite(
+        sprite: &mut OnEditor<Gd<AnimatedSprite2D>>,
+        frames: &Gd<SpriteFrames>,
+        animation: &StringName,
+        fps: f32,
+    ) {
+        sprite.set_sprite_frames(frames);
+        sprite.set_animation(animation);
+        let base_fps = frames.get_animation_speed(animation) as f32;
+        sprite.set_speed_scale(if fps > 0.0 {
+            fps / base_fps.max(0.001)
+        } else {
+            1.0
+        });
+        sprite.play();
+        sprite.set_visible(false);
+    }
+
+    fn show_beam(&mut self, reach: f32, pulsing: bool) {
+        let data = self.data.as_ref().unwrap().bind();
+        let frames = (*data.beam_sprite_frames).clone();
+        let start_anim = data.beam_start_anim.clone();
+        let middle_anim = data.beam_middle_anim.clone();
+        let head_anim = data.beam_head_anim.clone();
+        let scale = data.beam_scale.max(0.01);
+        drop(data);
+
+        let start_size = Self::beam_size(&frames, &start_anim);
+        let middle_size = Self::beam_size(&frames, &middle_anim);
+        let head_size = Self::beam_size(&frames, &head_anim);
+        let start_width = start_size.x.max(1.0) * scale;
+        let head_width = head_size.x.max(1.0) * scale;
+        let middle_length = (reach - start_width - head_width).max(0.0);
+        let direction = self.beam_direction;
+        let flip = direction < 0.0;
+
+        self.beam_start.set_visible(true);
+        self.beam_start
+            .set_position(Vector2::new(direction * start_width * 0.5, 0.0));
+        self.beam_start.set_scale(Vector2::splat(scale));
+        self.beam_start.set_flip_h(flip);
+
+        self.beam_head.set_visible(true);
+        self.beam_head
+            .set_position(Vector2::new(direction * (reach - head_width * 0.5), 0.0));
+        self.beam_head.set_scale(Vector2::splat(scale));
+        self.beam_head.set_flip_h(flip);
+
+        self.beam_middle.set_visible(middle_length > 0.5);
+        self.beam_middle.set_position(Vector2::new(
+            direction * (start_width + middle_length * 0.5),
+            0.0,
+        ));
+        self.beam_middle
+            .set_scale(Vector2::new(middle_length / middle_size.x.max(1.0), scale));
+        self.beam_middle.set_flip_h(flip);
+
+        let color = if pulsing {
+            let pulse = 0.45 + (self.state_timer * 16.0).sin().abs() * 0.55;
+            Color::from_rgba(1.0, pulse, pulse, 0.85)
+        } else {
+            Color::WHITE
+        };
+        self.beam_start.set_modulate(color);
+        self.beam_middle.set_modulate(color);
+        self.beam_head.set_modulate(color);
+    }
+
+    fn hide_beam(&mut self) {
+        self.beam_start.set_visible(false);
+        self.beam_middle.set_visible(false);
+        self.beam_head.set_visible(false);
+        self.beam_start.set_modulate(Color::WHITE);
+        self.beam_middle.set_modulate(Color::WHITE);
+        self.beam_head.set_modulate(Color::WHITE);
+    }
+
+    fn beam_size(frames: &Gd<SpriteFrames>, animation: &StringName) -> Vector2 {
+        frames
+            .get_frame_texture(animation, 0)
+            .map(|texture| texture.get_size())
+            .unwrap_or(Vector2::ONE)
+    }
+
+    fn set_sprite_flip(&mut self, desired_flip: bool) {
+        // The imported enemy artwork faces opposite the movement convention.
+        self.sprite.set_flip_h(!desired_flip);
+    }
+
     fn tick_knockback(&mut self, delta: f32) {
         if self.knockback_remaining <= 0.0 {
             return;

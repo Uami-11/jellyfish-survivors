@@ -1,0 +1,7 @@
+[gd_resource type="SfxEntry" format=3 uid="uid://c7wyw5n5bwyc5"]
+
+[ext_resource type="AudioStream" uid="uid://b38uedod3plxi" path="res://assets/audio/sfx/miniboss_die.wav" id="1_ryt03"]
+
+[resource]
+id = &"miniboss_die"
+streams = Array[AudioStream]([ExtResource("1_ryt03")])
