@@ -4,10 +4,12 @@
 [ext_resource type="PackedScene" uid="uid://by4xkboum2wsq" path="res://scenes/characters/enemies/enemy.tscn" id="1_sugp2"]
 [ext_resource type="PackedScene" uid="uid://cqvckriq1u58j" path="res://scenes/pickups/pickup.tscn" id="1_tbgi4"]
 [ext_resource type="EnemyData" uid="uid://b1uy1wq7qdca8" path="res://data/enemies/gummy_bear.tres" id="2_jyhfs"]
-[ext_resource type="WeaponData" uid="uid://bshdlrvipyf2" path="res://data/weapons/charging_cable_whip.tres" id="4_jyhfs"]
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_tbgi4"]
-size = Vector2(56, 6)
+[ext_resource type="WeaponData" uid="uid://cylqj6v4g41oh" path="res://data/weapons/slash_crescent/slash_crescent.tres" id="5_choun"]
+[ext_resource type="WeaponData" uid="uid://d1h8q2m7v4lax" path="res://data/weapons/heart_bullet/heart_bullet.tres" id="6_ya4ey"]
+[ext_resource type="WeaponData" uid="uid://c4qar2y6k1v7m" path="res://data/weapons/purple_spiky_burst/purple_spiky_burst.tres" id="7_eb6dy"]
+[ext_resource type="WeaponData" uid="uid://d06d3mt6ysb5" path="res://data/weapons/fiery_explosion/fiery_explosion.tres" id="8_trceg"]
+[ext_resource type="WeaponData" uid="uid://b2m7lav4r1t6x" path="res://data/weapons/beam/beam.tres" id="9_a8y0u"]
+[ext_resource type="WeaponData" uid="uid://b7s3n5w1t8c2r" path="res://data/weapons/blue_shuriken/blue_shuriken.tres" id="10_jkv2x"]
 
 [node name="Main" type="Node" unique_id=1278734652]
 
@@ -28,6 +30,8 @@ offset_top = -16.0
 offset_right = 1000.0
 offset_bottom = 16.0
 
+[node name="Projectiles" type="Node2D" parent="World/Lane" unique_id=1504310939 groups=["projectile_layer"]]
+
 [node name="PickupManager" type="PickupManager" parent="World/Lane" unique_id=1510473836 node_paths=PackedStringArray("player")]
 player = NodePath("../Player")
 pickup_scene = ExtResource("1_tbgi4")
@@ -46,13 +50,29 @@ texture = ExtResource("1_o5qli")
 [node name="Weapons" type="Node2D" parent="World/Lane/Player" unique_id=545574515]
 position = Vector2(16, 16)
 
-[node name="Weapon" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=132083995 node_paths=PackedStringArray("player", "slash_visual")]
-data = ExtResource("4_jyhfs")
+[node name="SlashCrescent" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=986103311 node_paths=PackedStringArray("player")]
+data = ExtResource("5_choun")
 player = NodePath("../..")
-slash_visual = NodePath("Slash Visual")
 
-[node name="Slash Visual" type="Sprite2D" parent="World/Lane/Player/Weapons/Weapon" unique_id=1717097216]
-texture = SubResource("PlaceholderTexture2D_tbgi4")
+[node name="HeartBullet" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=1337989777 node_paths=PackedStringArray("player")]
+data = ExtResource("6_ya4ey")
+player = NodePath("../..")
+
+[node name="PurpleSpikyBurst" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=517287645 node_paths=PackedStringArray("player")]
+data = ExtResource("7_eb6dy")
+player = NodePath("../..")
+
+[node name="FieryExplosion" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=228216159 node_paths=PackedStringArray("player")]
+data = ExtResource("8_trceg")
+player = NodePath("../..")
+
+[node name="Beam" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=1434573413 node_paths=PackedStringArray("player")]
+data = ExtResource("9_a8y0u")
+player = NodePath("../..")
+
+[node name="BlueShuriken" type="Weapon" parent="World/Lane/Player/Weapons" unique_id=447338027 node_paths=PackedStringArray("player")]
+data = ExtResource("10_jkv2x")
+player = NodePath("../..")
 
 [node name="Camera2D" type="FollowCamera" parent="World" unique_id=2020465221 node_paths=PackedStringArray("player")]
 lead_distance = 0.0

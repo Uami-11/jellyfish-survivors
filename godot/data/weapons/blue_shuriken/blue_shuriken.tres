@@ -1,0 +1,19 @@
+[gd_resource type="WeaponData" format=3 uid="uid://b7s3n5w1t8c2r"]
+
+[ext_resource type="SpriteFrames" uid="uid://d2rd2s4g3axon" path="res://data/weapons/blue_shuriken/blue_shuriken_frames.tres" id="1_s3n5w"]
+
+[resource]
+id = &"blue_shuriken"
+display_name = "Blue Shuriken"
+archetype = 1
+aim = 1
+base_damage = 6.0
+cooldown = 1.2
+knockback = 4.0
+sprite_frames = ExtResource("1_s3n5w")
+anim_fps = 24.0
+visual_scale = 0.5
+count = 2
+pierce = 1
+speed = 220.0
+volley_gap = 0.05

@@ -1,0 +1,15 @@
+[gd_resource type="WeaponData" format=3 uid="uid://b2m7lav4r1t6x"]
+
+[ext_resource type="SpriteFrames" uid="uid://dc2jsfmr1eo64" path="res://data/weapons/beam/beam_frames.tres" id="1_m7k9v"]
+
+[resource]
+id = &"beam"
+display_name = "Beam"
+archetype = 2
+base_damage = 8.0
+cooldown = 1.6
+area = 140.0
+knockback = 6.0
+sprite_frames = ExtResource("1_m7k9v")
+anim = &"middle"
+anim_fps = 5.0
