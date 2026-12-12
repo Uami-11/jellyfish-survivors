@@ -101,6 +101,7 @@ struct WeaponSpec {
     lifetime: f32,
     volley_gap: f32,
     hit_frame: i32,
+    fire_sfx: StringName,
 }
 
 struct DelayedHit {
@@ -110,6 +111,8 @@ struct DelayedHit {
     damage: f32,
     knockback: KnockbackMode,
     knockback_amount: f32,
+    shake_strength: f32,
+    shake_duration: f32,
 }
 
 #[godot_api]
@@ -244,6 +247,7 @@ impl Weapon {
             lifetime: data.lifetime,
             volley_gap: data.volley_gap,
             hit_frame: data.hit_frame,
+            fire_sfx: data.fire_sfx.clone(),
         })
     }
 
@@ -414,6 +418,13 @@ impl Weapon {
         };
         let damage = self.damage_for(&spec, &stats);
 
+        if !spec.fire_sfx.is_empty() {
+            autoload::events(&self.base())
+                .signals()
+                .sfx_requested()
+                .emit(&spec.fire_sfx);
+        }
+
         match spec.archetype {
             WeaponArchetype::Melee => {
                 self.fire_melee(&spec, &stats, index, total_shots, player_x, facing, damage);
@@ -500,6 +511,8 @@ impl Weapon {
             damage,
             knockback: KnockbackMode::Direction(dir),
             knockback_amount: spec.knockback,
+            shake_strength: 0.0,
+            shake_duration: 0.0,
         });
 
         let natural = Self::natural_size(&spec.sprite_frames, &spec.anim);
@@ -525,6 +538,8 @@ impl Weapon {
             damage,
             knockback: KnockbackMode::AwayFrom(player_x),
             knockback_amount: spec.knockback,
+            shake_strength: 2.0,
+            shake_duration: 0.15,
         });
 
         let natural = Self::natural_size(&spec.sprite_frames, &spec.anim);
@@ -552,6 +567,8 @@ impl Weapon {
             damage,
             knockback: KnockbackMode::AwayFrom(target_x),
             knockback_amount: spec.knockback,
+            shake_strength: 3.0,
+            shake_duration: 0.2,
         });
 
         let natural = Self::natural_size(&spec.sprite_frames, &spec.anim);
@@ -586,6 +603,8 @@ impl Weapon {
             damage,
             knockback: KnockbackMode::Direction(dir),
             knockback_amount: spec.knockback,
+            shake_strength: 0.0,
+            shake_duration: 0.0,
         });
 
         self.spawn_beam_visual(spec, dir, reach, player_x);
@@ -778,6 +797,12 @@ impl Weapon {
         // Remove from the back so the remaining indices stay valid.
         for index in due.into_iter().rev() {
             let hit = self.delayed_hits.remove(index);
+            if hit.shake_strength > 0.0 && hit.shake_duration > 0.0 {
+                autoload::events(&self.base())
+                    .signals()
+                    .shake_requested()
+                    .emit(hit.shake_strength, hit.shake_duration);
+            }
             manager.bind_mut().damage_in_range(
                 hit.x1,
                 hit.x2,

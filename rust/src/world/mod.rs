@@ -1,3 +1,4 @@
+pub mod damage_numbers;
 pub mod follow_camera;
 pub mod game_world;
 pub mod pickup;

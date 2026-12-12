@@ -17,3 +17,4 @@ count = 2
 pierce = 1
 speed = 220.0
 volley_gap = 0.05
+fire_sfx = &"shuriken"

@@ -168,6 +168,7 @@ impl EnemyManager {
 
         let mut hits = 0;
         let mut dead: Vec<Gd<Enemy>> = Vec::new();
+        let mut damage_events: Vec<(f32, f32)> = Vec::new();
 
         for enemy in self.enemies.iter_mut() {
             let (x, half_width, is_dead) = {
@@ -188,6 +189,7 @@ impl EnemyManager {
                 enemy.take_damage(damage)
             };
 
+            damage_events.push((x, damage));
             if killed {
                 dead.push(enemy.clone());
             }
@@ -195,6 +197,11 @@ impl EnemyManager {
 
         for enemy in dead {
             self.kill(enemy);
+        }
+
+        let events = autoload::events(&self.base());
+        for (x, amount) in damage_events {
+            events.signals().damage_dealt().emit(x, amount);
         }
 
         hits
@@ -222,6 +229,7 @@ impl EnemyManager {
 
         let mut hits = 0;
         let mut dead: Vec<Gd<Enemy>> = Vec::new();
+        let mut damage_events: Vec<(f32, f32)> = Vec::new();
 
         for enemy in self.enemies.iter_mut() {
             let id = enemy.instance_id().to_i64();
@@ -246,6 +254,7 @@ impl EnemyManager {
 
             hit_ids.push(id);
             hits += 1;
+            damage_events.push((x, damage));
 
             if killed {
                 dead.push(enemy.clone());
@@ -257,6 +266,11 @@ impl EnemyManager {
 
         for enemy in dead {
             self.kill(enemy);
+        }
+
+        let events = autoload::events(&self.base());
+        for (x, amount) in damage_events {
+            events.signals().damage_dealt().emit(x, amount);
         }
 
         hits
@@ -384,6 +398,12 @@ impl EnemyManager {
             let tier = data.bind().tier;
             if matches!(tier, EnemyTier::MiniBoss | EnemyTier::Boss) {
                 self.player.bind_mut().heal_full();
+            }
+            if tier == EnemyTier::Boss {
+                autoload::events(&self.base())
+                    .signals()
+                    .shake_requested()
+                    .emit(8.0, 1.0);
             }
             autoload::events(&self.base())
                 .signals()

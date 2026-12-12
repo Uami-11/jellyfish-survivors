@@ -1,5 +1,6 @@
 use godot::prelude::*;
 
+mod audio;
 mod core;
 mod data;
 mod enemies;

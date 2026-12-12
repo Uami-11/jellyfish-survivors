@@ -4,6 +4,7 @@ use godot::prelude::*;
 
 use crate::core::autoload;
 use crate::enemies::enemy_manager::EnemyManager;
+use crate::world::damage_numbers::DamageNumbers;
 
 /// Top-level gameplay glue. Later steps hang waves and meta flow off this.
 #[derive(GodotClass)]
@@ -15,14 +16,30 @@ pub struct GameWorld {
     #[export]
     manager: OnEditor<Gd<EnemyManager>>,
 
+    #[export]
+    damage_numbers: OnEditor<Gd<DamageNumbers>>,
+
     #[init(val = false)]
     game_over: bool,
+
+    #[init(val = -1)]
+    debug_sfx_index: i32,
+
+    #[init(val = 0.0)]
+    debug_sfx_timer: f32,
+
+    #[init(val = false)]
+    debug_intensity: bool,
 }
 
 #[godot_api]
 impl INode2D for GameWorld {
     fn ready(&mut self) {
         autoload::run_state(&self.base()).bind_mut().reset();
+        autoload::events(&self.base())
+            .signals()
+            .music_requested()
+            .emit(&StringName::from("game"), 0.75);
 
         let starter = {
             let pool = autoload::upgrade_pool(&self.base());
@@ -73,6 +90,8 @@ impl INode2D for GameWorld {
     }
 
     fn process(&mut self, delta: f64) {
+        self.process_debug(delta as f32);
+
         if self.game_over {
             if Input::singleton().is_action_just_pressed("restart_run") {
                 self.base().get_tree().reload_current_scene();
@@ -94,6 +113,53 @@ impl INode2D for GameWorld {
 }
 
 impl GameWorld {
+    fn process_debug(&mut self, delta: f32) {
+        let input = Input::singleton();
+        if input.is_action_just_pressed("debug_shake") {
+            autoload::events(&self.base())
+                .signals()
+                .shake_requested()
+                .emit(4.0, 0.4);
+            self.damage_numbers
+                .bind_mut()
+                .spawn_debug_number(self.manager.bind().nearest_x(0.0).unwrap_or(0.0), 10.0);
+            self.damage_numbers.bind_mut().spawn_debug_number(0.0, 35.0);
+            self.damage_numbers
+                .bind_mut()
+                .spawn_debug_number(0.0, 100.0);
+        }
+
+        if input.is_action_just_pressed("debug_sfx") {
+            self.debug_sfx_index = 0;
+            self.debug_sfx_timer = 0.0;
+        }
+
+        if self.debug_sfx_index >= 0 {
+            self.debug_sfx_timer -= delta;
+            if self.debug_sfx_timer <= 0.0 {
+                const IDS: [&str; 6] = ["slash", "heart", "shuriken", "burst", "explosion", "beam"];
+                if let Some(id) = IDS.get(self.debug_sfx_index as usize) {
+                    autoload::events(&self.base())
+                        .signals()
+                        .sfx_requested()
+                        .emit(&StringName::from(*id));
+                    self.debug_sfx_index += 1;
+                    self.debug_sfx_timer = 0.3;
+                } else {
+                    self.debug_sfx_index = -1;
+                }
+            }
+        }
+
+        if input.is_action_just_pressed("debug_music_intensity") {
+            self.debug_intensity = !self.debug_intensity;
+            autoload::events(&self.base())
+                .signals()
+                .music_intensity()
+                .emit(if self.debug_intensity { 1.0 } else { 0.0 }, 0.5);
+        }
+    }
+
     fn on_enemy_died(&mut self, x: f32, data: Gd<crate::data::enemy_data::EnemyData>) {
         let kills = autoload::run_state(&self.base()).bind().get_kill_count();
         godot_print!("enemy_died: x={x:.1}, id={}, kills={kills}", data.bind().id);

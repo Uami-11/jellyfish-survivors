@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="SfxEntry" path="res://data/audio/beam.tres" id="sfx_beam"]
+[ext_resource type="SfxEntry" path="res://data/audio/boss_beam.tres" id="sfx_boss_beam"]
+[ext_resource type="SfxEntry" path="res://data/audio/boss_column.tres" id="sfx_boss_column"]
+[ext_resource type="SfxEntry" path="res://data/audio/boss_column_warn.tres" id="sfx_boss_column_warn"]
+[ext_resource type="SfxEntry" path="res://data/audio/boss_die.tres" id="sfx_boss_die"]
+[ext_resource type="SfxEntry" path="res://data/audio/boss_sweep_warn.tres" id="sfx_boss_sweep_warn"]
+[ext_resource type="SfxEntry" path="res://data/audio/boss_warning.tres" id="sfx_boss_warning"]
+[ext_resource type="SfxEntry" path="res://data/audio/burst.tres" id="sfx_burst"]
+[ext_resource type="SfxEntry" path="res://data/audio/car_dash.tres" id="sfx_car_dash"]
+[ext_resource type="SfxEntry" path="res://data/audio/car_rev.tres" id="sfx_car_rev"]
+[ext_resource type="SfxEntry" path="res://data/audio/enemy_die.tres" id="sfx_enemy_die"]
+[ext_resource type="SfxEntry" path="res://data/audio/explosion.tres" id="sfx_explosion"]
+[ext_resource type="SfxEntry" path="res://data/audio/heart.tres" id="sfx_heart"]
+[ext_resource type="SfxEntry" path="res://data/audio/hit.tres" id="sfx_hit"]
+[ext_resource type="SfxEntry" path="res://data/audio/level_up.tres" id="sfx_level_up"]
+[ext_resource type="SfxEntry" path="res://data/audio/miniboss_die.tres" id="sfx_miniboss_die"]
+[ext_resource type="SfxEntry" path="res://data/audio/pickup.tres" id="sfx_pickup"]
+[ext_resource type="SfxEntry" path="res://data/audio/player_death.tres" id="sfx_player_death"]
+[ext_resource type="SfxEntry" path="res://data/audio/player_hurt.tres" id="sfx_player_hurt"]
+[ext_resource type="SfxEntry" path="res://data/audio/shuriken.tres" id="sfx_shuriken"]
+[ext_resource type="SfxEntry" path="res://data/audio/slash.tres" id="sfx_slash"]
+[ext_resource type="SfxEntry" path="res://data/audio/ui_click.tres" id="sfx_ui_click"]
+[ext_resource type="SfxEntry" path="res://data/audio/ui_confirm.tres" id="sfx_ui_confirm"]
+[ext_resource type="SfxEntry" path="res://data/audio/upgrade_pick.tres" id="sfx_upgrade_pick"]
+[ext_resource type="MusicEntry" path="res://data/audio/menu.tres" id="music_menu"]
+[ext_resource type="MusicEntry" path="res://data/audio/game.tres" id="music_game"]
+
+[node name="AudioDirector" type="AudioDirector"]
+process_mode = 3
+sfx_entries = Array[SfxEntry]([ExtResource("sfx_beam"), ExtResource("sfx_boss_beam"), ExtResource("sfx_boss_column"), ExtResource("sfx_boss_column_warn"), ExtResource("sfx_boss_die"), ExtResource("sfx_boss_sweep_warn"), ExtResource("sfx_boss_warning"), ExtResource("sfx_burst"), ExtResource("sfx_car_dash"), ExtResource("sfx_car_rev"), ExtResource("sfx_enemy_die"), ExtResource("sfx_explosion"), ExtResource("sfx_heart"), ExtResource("sfx_hit"), ExtResource("sfx_level_up"), ExtResource("sfx_miniboss_die"), ExtResource("sfx_pickup"), ExtResource("sfx_player_death"), ExtResource("sfx_player_hurt"), ExtResource("sfx_shuriken"), ExtResource("sfx_slash"), ExtResource("sfx_ui_click"), ExtResource("sfx_ui_confirm"), ExtResource("sfx_upgrade_pick")])
+music_entries = Array[MusicEntry]([ExtResource("music_menu"), ExtResource("music_game")])

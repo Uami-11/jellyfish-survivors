@@ -29,8 +29,9 @@ corner_radius_bottom_left = 2
 
 [node name="Main" type="Node" unique_id=1278734652]
 
-[node name="World" type="GameWorld" parent="." unique_id=916172541 node_paths=PackedStringArray("manager")]
+[node name="World" type="GameWorld" parent="." unique_id=916172541 node_paths=PackedStringArray("manager", "damage_numbers")]
 manager = NodePath("Lane/EnemyManager")
+damage_numbers = NodePath("Lane/DamageNumbers")
 
 [node name="SpawnDirector" type="SpawnDirector" parent="World" unique_id=345362561 node_paths=PackedStringArray("manager", "player")]
 manager = NodePath("../Lane/EnemyManager")
@@ -46,16 +47,16 @@ position = Vector2(0, 135)
 source_id = 1
 border_tile = Vector2i(3, 3)
 fill_tile = Vector2i(7, 5)
-position = Vector2(0, -16)
-z_index = -10
-tile_set = ExtResource("1_ya4ey")
 foreground_layer = NodePath("../WorldBorder")
+z_index = -10
+position = Vector2(0, -16)
+tile_set = ExtResource("1_ya4ey")
 
 [node name="Projectiles" type="Node2D" parent="World/Lane" unique_id=1504310939 groups=["projectile_layer"]]
 
 [node name="WorldBorder" type="TileMapLayer" parent="World/Lane" unique_id=39480319]
-position = Vector2(0, -16)
 z_index = 10
+position = Vector2(0, -16)
 tile_set = ExtResource("1_ya4ey")
 
 [node name="PickupManager" type="PickupManager" parent="World/Lane" unique_id=1510473836 node_paths=PackedStringArray("player")]
@@ -78,6 +79,11 @@ weapon_scene = ExtResource("5_weapon")
 player = NodePath("..")
 position = Vector2(16, 16)
 
+[node name="DamageNumbers" type="DamageNumbers" parent="World/Lane" unique_id=261760111]
+font = ExtResource("6_pixel_font")
+z_index = 50
+texture_filter = 1
+
 [node name="Camera2D" type="FollowCamera" parent="World" unique_id=2020465221 node_paths=PackedStringArray("player")]
 lead_distance = 0.0
 player = NodePath("../Lane/Player")
@@ -92,8 +98,6 @@ timer_label = NodePath("Timer Label")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("Theme_pixel")
@@ -170,102 +174,9 @@ countdown_label = NodePath("CountdownLabel")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("Theme_pixel")
-
-[node name="GameOverScreen" type="GameOverScreen" parent="UI" unique_id=679850050 node_paths=PackedStringArray("time_label", "level_label", "kills_label", "retry_button", "menu_button")]
-time_label = NodePath("Center/Panel/VBoxContainer/TimeLabel")
-level_label = NodePath("Center/Panel/VBoxContainer/LevelLabel")
-kills_label = NodePath("Center/Panel/VBoxContainer/KillsLabel")
-retry_button = NodePath("Center/Panel/VBoxContainer/Buttons/RetryButton")
-menu_button = NodePath("Center/Panel/VBoxContainer/Buttons/MenuButton")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-theme = SubResource("Theme_pixel")
-
-[node name="Dim" type="ColorRect" parent="UI/GameOverScreen" unique_id=679850051]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 0
-color = Color(0, 0, 0, 0.7)
-
-[node name="Center" type="CenterContainer" parent="UI/GameOverScreen" unique_id=679850052]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" type="Panel" parent="UI/GameOverScreen/Center" unique_id=679850053]
-custom_minimum_size = Vector2(190, 112)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/GameOverScreen/Center/Panel" unique_id=679850054]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 6
-
-[node name="Title" type="Label" parent="UI/GameOverScreen/Center/Panel/VBoxContainer" unique_id=679850055]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "GAME OVER"
-horizontal_alignment = 1
-
-[node name="TimeLabel" type="Label" parent="UI/GameOverScreen/Center/Panel/VBoxContainer" unique_id=679850056]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "TIME  00:00"
-horizontal_alignment = 1
-
-[node name="LevelLabel" type="Label" parent="UI/GameOverScreen/Center/Panel/VBoxContainer" unique_id=679850057]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "LEVEL  1"
-horizontal_alignment = 1
-
-[node name="KillsLabel" type="Label" parent="UI/GameOverScreen/Center/Panel/VBoxContainer" unique_id=679850058]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "KILLS  0"
-horizontal_alignment = 1
-
-[node name="Buttons" type="HBoxContainer" parent="UI/GameOverScreen/Center/Panel/VBoxContainer" unique_id=679850059]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="RetryButton" type="Button" parent="UI/GameOverScreen/Center/Panel/VBoxContainer/Buttons" unique_id=679850060]
-custom_minimum_size = Vector2(80, 26)
-layout_mode = 2
-text = "RETRY"
-theme_override_styles/hover = SubResource("StyleBox_button_hover")
-theme_override_styles/focus = SubResource("StyleBox_button_hover")
-
-[node name="MenuButton" type="Button" parent="UI/GameOverScreen/Center/Panel/VBoxContainer/Buttons" unique_id=679850061]
-custom_minimum_size = Vector2(80, 26)
-layout_mode = 2
-text = "MAIN MENU"
-theme_override_styles/hover = SubResource("StyleBox_button_hover")
-theme_override_styles/focus = SubResource("StyleBox_button_hover")
 
 [node name="Dim" type="ColorRect" parent="UI/LevelUpScreen" unique_id=1623445184]
 layout_mode = 1
@@ -466,3 +377,89 @@ grow_horizontal = 2
 grow_vertical = 0
 text = "Randomly selecting in 5..."
 horizontal_alignment = 1
+
+[node name="GameOverScreen" type="GameOverScreen" parent="UI" unique_id=679850050 node_paths=PackedStringArray("time_label", "level_label", "kills_label", "retry_button", "menu_button")]
+time_label = NodePath("Center/Panel/VBoxContainer/TimeLabel")
+level_label = NodePath("Center/Panel/VBoxContainer/LevelLabel")
+kills_label = NodePath("Center/Panel/VBoxContainer/KillsLabel")
+retry_button = NodePath("Center/Panel/VBoxContainer/Buttons/RetryButton")
+menu_button = NodePath("Center/Panel/VBoxContainer/Buttons/MenuButton")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_pixel")
+
+[node name="Dim" type="ColorRect" parent="UI/GameOverScreen" unique_id=679850051]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Center" type="CenterContainer" parent="UI/GameOverScreen" unique_id=679850052]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="UI/GameOverScreen/Center" unique_id=679850053]
+custom_minimum_size = Vector2(190, 112)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/GameOverScreen/Center/Panel" unique_id=679850054]
+layout_mode = 0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="UI/GameOverScreen/Center/Panel/VBoxContainer" unique_id=679850055]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="TimeLabel" type="Label" parent="UI/GameOverScreen/Center/Panel/VBoxContainer" unique_id=679850056]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "TIME  00:00"
+horizontal_alignment = 1
+
+[node name="LevelLabel" type="Label" parent="UI/GameOverScreen/Center/Panel/VBoxContainer" unique_id=679850057]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LEVEL  1"
+horizontal_alignment = 1
+
+[node name="KillsLabel" type="Label" parent="UI/GameOverScreen/Center/Panel/VBoxContainer" unique_id=679850058]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "KILLS  0"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="UI/GameOverScreen/Center/Panel/VBoxContainer" unique_id=679850059]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="RetryButton" type="Button" parent="UI/GameOverScreen/Center/Panel/VBoxContainer/Buttons" unique_id=679850060]
+custom_minimum_size = Vector2(80, 26)
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "RETRY"
+
+[node name="MenuButton" type="Button" parent="UI/GameOverScreen/Center/Panel/VBoxContainer/Buttons" unique_id=679850061]
+custom_minimum_size = Vector2(80, 26)
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "MAIN MENU"

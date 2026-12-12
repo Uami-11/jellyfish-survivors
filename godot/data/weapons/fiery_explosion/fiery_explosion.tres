@@ -15,3 +15,4 @@ sprite_frames = ExtResource("1_f1x5j")
 anim_fps = 24.0
 volley_gap = 0.15
 hit_frame = 5
+fire_sfx = &"explosion"

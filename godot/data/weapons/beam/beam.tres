@@ -13,3 +13,4 @@ knockback = 6.0
 sprite_frames = ExtResource("1_m7k9v")
 anim = &"middle"
 anim_fps = 5.0
+fire_sfx = &"beam"

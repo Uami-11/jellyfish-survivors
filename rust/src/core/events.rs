@@ -39,4 +39,19 @@ impl Events {
 
     #[signal]
     pub fn overdrive_changed(active: bool);
+
+    #[signal]
+    pub fn shake_requested(strength: f32, duration: f32);
+
+    #[signal]
+    pub fn damage_dealt(x: f32, amount: f32);
+
+    #[signal]
+    pub fn sfx_requested(id: StringName);
+
+    #[signal]
+    pub fn music_requested(id: StringName, fade: f32);
+
+    #[signal]
+    pub fn music_intensity(target: f32, fade: f32);
 }

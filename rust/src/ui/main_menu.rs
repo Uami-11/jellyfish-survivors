@@ -1,6 +1,8 @@
 use godot::classes::{Button, Control, IControl, Os};
 use godot::prelude::*;
 
+use crate::core::autoload;
+
 #[derive(GodotClass)]
 #[class(init, base=Control)]
 pub struct MainMenu {
@@ -17,6 +19,11 @@ pub struct MainMenu {
 #[godot_api]
 impl IControl for MainMenu {
     fn ready(&mut self) {
+        autoload::events(&self.base())
+            .signals()
+            .music_requested()
+            .emit(&StringName::from("menu"), 0.5);
+
         let instance_id = self.base().instance_id();
         self.play_button.signals().pressed().connect(move || {
             if let Ok(mut menu) = Gd::<MainMenu>::try_from_instance_id(instance_id) {

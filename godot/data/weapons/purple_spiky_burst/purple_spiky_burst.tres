@@ -13,3 +13,4 @@ area = 36.0
 sprite_frames = ExtResource("1_p9r2y")
 anim_fps = 24.0
 hit_frame = 3
+fire_sfx = &"burst"
