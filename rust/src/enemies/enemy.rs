@@ -75,8 +75,8 @@ pub struct Enemy {
     #[init(val = false)]
     dead: bool,
 
-    /// Locked on the first tick so walkers pass through instead of jittering
-    /// around the player.
+    /// Current movement direction. Walkers update this as the player passes
+    /// them, while retaining it when they are exactly aligned with the player.
     #[init(val = 0.0)]
     move_dir: f32,
 
@@ -171,11 +171,11 @@ impl Enemy {
     }
 
     fn tick_walker(&mut self, delta: f32, player_x: f32) {
-        if self.move_dir == 0.0 {
-            self.move_dir = (player_x - self.x).signum();
-            if self.move_dir == 0.0 {
-                self.move_dir = 1.0;
-            }
+        let direction_to_player = (player_x - self.x).signum();
+        if direction_to_player != 0.0 {
+            self.move_dir = direction_to_player;
+        } else if self.move_dir == 0.0 {
+            self.move_dir = 1.0;
         }
 
         let speed = self.data.as_ref().map_or(0.0, |data| data.bind().speed);
@@ -462,7 +462,9 @@ impl Enemy {
     }
 
     pub fn get_tier(&self) -> crate::data::enemy_data::EnemyTier {
-        self.data.as_ref().map_or_default(|data| data.bind().tier)
+        self.data
+            .as_ref()
+            .map_or(Default::default(), |data| data.bind().tier)
     }
 }
 

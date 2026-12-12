@@ -43,10 +43,12 @@ impl Effect {
 impl IAnimatedSprite2D for Effect {
     fn ready(&mut self) {
         let emitter: Gd<AnimatedSprite2D> = self.to_gd().upcast();
-        emitter
-            .signals()
-            .animation_finished()
-            .connect_other(self, Self::on_animation_finished);
+        let instance_id = self.base().instance_id();
+        emitter.signals().animation_finished().connect(move || {
+            if let Ok(mut effect) = Gd::<Effect>::try_from_instance_id(instance_id) {
+                effect.bind_mut().on_animation_finished();
+            }
+        });
     }
 }
 

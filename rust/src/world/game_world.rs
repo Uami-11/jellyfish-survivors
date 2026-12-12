@@ -50,19 +50,26 @@ impl INode2D for GameWorld {
 
         // Temporary debug listener for the death path. Bound to this GameWorld so
         // it is removed automatically when the scene reloads.
-        events
-            .signals()
-            .enemy_died()
-            .connect_other(self, Self::on_enemy_died);
+        let instance_id = self.base().instance_id();
+        events.signals().enemy_died().connect(move |x, data| {
+            if let Ok(mut world) = Gd::<GameWorld>::try_from_instance_id(instance_id) {
+                world.bind_mut().on_enemy_died(x, data);
+            }
+        });
 
         // Deferred: player_died is emitted from inside EnemyManager::process,
         // so binding the manager immediately here would panic.
+        let instance_id = self.base().instance_id();
         events
             .signals()
             .player_died()
             .builder()
             .flags(ConnectFlags::DEFERRED)
-            .connect_other_mut(self, Self::on_player_died);
+            .connect(move || {
+                if let Ok(mut world) = Gd::<GameWorld>::try_from_instance_id(instance_id) {
+                    world.bind_mut().on_player_died();
+                }
+            });
     }
 
     fn process(&mut self, delta: f64) {
@@ -80,7 +87,9 @@ impl INode2D for GameWorld {
             autoload::run_state(&self.base()).bind_mut().add_xp(500);
         }
 
-        autoload::run_state(&self.base()).bind_mut().tick(delta);
+        if autoload::run_state(&self.base()).bind().is_running() {
+            autoload::run_state(&self.base()).bind_mut().tick(delta);
+        }
     }
 }
 
