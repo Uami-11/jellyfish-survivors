@@ -5,7 +5,7 @@
 [resource]
 id = &"big_bear"
 display_name = "Big Bear"
-max_hp = 200.0
+max_hp = 150.0
 speed = 22.0
 contact_damage = 18.0
 half_width = 28.0

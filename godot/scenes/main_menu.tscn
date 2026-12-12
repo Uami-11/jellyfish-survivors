@@ -2,6 +2,7 @@
 
 [ext_resource type="FontFile" uid="uid://chu41cqokvtyd" path="res://assets/fonts/PixelPurl.ttf" id="1_font"]
 [ext_resource type="PackedScene" uid="uid://bt7qhllssu0vv" path="res://scenes/main.tscn" id="2_game"]
+[ext_resource type="Texture2D" uid="uid://b6nqo3vc6bc4j" path="res://assets/sprites/baibhav/The assets/the gunj2.png" id="3_boss"]
 
 [sub_resource type="Theme" id="Theme_pixel"]
 default_font = ExtResource("1_font")
@@ -41,6 +42,24 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.055, 0.075, 0.11, 1)
+
+[node name="HumanBoss" type="Sprite2D" parent="." unique_id=1173763717]
+z_index = 1
+position = Vector2(48, 235)
+scale = Vector2(2, 2)
+texture = ExtResource("3_boss")
+
+[node name="BossMessage" type="Label" parent="." unique_id=1173763716]
+z_index = 1
+layout_mode = 0
+offset_left = 8.0
+offset_top = 157.0
+offset_right = 126.0
+offset_bottom = 214.0
+text = "Can you reach the 11th hour and kill me? hehehe"
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 2
 
 [node name="Center" type="CenterContainer" parent="." unique_id=1932473996]
 layout_mode = 1
