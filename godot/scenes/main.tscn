@@ -30,7 +30,7 @@ offset_top = -16.0
 offset_right = 1000.0
 offset_bottom = 16.0
 
-[node name="Projectiles" type="Node2D" parent="World/Lane" unique_id=1504310939]
+[node name="Projectiles" type="Node2D" parent="World/Lane" unique_id=1504310939 groups=["projectile_layer"]]
 
 [node name="PickupManager" type="PickupManager" parent="World/Lane" unique_id=1510473836 node_paths=PackedStringArray("player")]
 player = NodePath("../Player")
