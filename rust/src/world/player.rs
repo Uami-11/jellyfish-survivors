@@ -119,6 +119,25 @@ impl Player {
             .player_hurt()
             .emit(self.current_hp, self.effective_max_hp);
     }
+
+    pub fn heal_max_hp_fraction(&mut self, fraction: f32) {
+        if self.dead {
+            return;
+        }
+        let fraction = fraction.clamp(0.0, 1.0);
+        if fraction <= 0.0 {
+            return;
+        }
+        self.current_hp =
+            (self.current_hp + self.effective_max_hp * fraction).min(self.effective_max_hp);
+        self.iframes = 0.0;
+        self.sprite.set_modulate(Color::WHITE);
+        self.base_mut().queue_redraw();
+        autoload::events(&self.base())
+            .signals()
+            .player_hurt()
+            .emit(self.current_hp, self.effective_max_hp);
+    }
 }
 
 #[godot_api]

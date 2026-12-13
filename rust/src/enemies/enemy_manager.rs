@@ -379,9 +379,14 @@ impl EnemyManager {
         autoload::run_state(&self.base()).bind_mut().register_kill();
 
         if let Some(data) = data {
-            let tier = data.bind().tier;
-            if matches!(tier, EnemyTier::MiniBoss | EnemyTier::Boss) {
+            let (tier, heal_on_kill) = {
+                let values = data.bind();
+                (values.tier, values.heal_on_kill)
+            };
+            if heal_on_kill >= 1.0 {
                 self.player.bind_mut().heal_full();
+            } else if heal_on_kill > 0.0 {
+                self.player.bind_mut().heal_max_hp_fraction(heal_on_kill);
             }
             if tier == EnemyTier::Boss {
                 autoload::events(&self.base())

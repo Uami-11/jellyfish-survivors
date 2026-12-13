@@ -47,6 +47,11 @@ pub struct EnemyData {
     #[export]
     pub honey_value: i32,
 
+    /// Fraction of the player's max HP restored when this enemy dies.
+    #[export]
+    #[init(val = 0.0)]
+    pub heal_on_kill: f32,
+
     #[export]
     #[init(val = 1.0)]
     pub threat_cost: f32,
