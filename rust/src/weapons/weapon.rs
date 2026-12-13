@@ -80,6 +80,7 @@ struct WeaponSpec {
     anim: StringName,
     anim_fps: f32,
     visual_scale: f32,
+    z_index: i32,
     count: i32,
     count_every: i32,
     pierce: i32,
@@ -218,6 +219,7 @@ impl Weapon {
             anim: data.anim.clone(),
             anim_fps: data.anim_fps,
             visual_scale: data.visual_scale,
+            z_index: data.z_index,
             count: data.count,
             count_every: data.count_every,
             pierce: data.pierce,
@@ -700,6 +702,7 @@ impl Weapon {
             spec.lifetime,
             spec.knockback,
         );
+        projectile.set_z_index(spec.z_index);
         layer.add_child(&projectile);
     }
 

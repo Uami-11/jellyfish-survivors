@@ -12,5 +12,6 @@ cooldown = 0.9
 knockback = 4.0
 sprite_frames = ExtResource("1_h8q2m")
 anim_fps = 12.0
+z_index = 1
 lifetime = 1.5
 fire_sfx = &"heart"
