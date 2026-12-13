@@ -159,6 +159,14 @@ grow_vertical = 0
 text = "00:00"
 horizontal_alignment = 2
 
+[node name="UpgradeIcons" type="UpgradeIcons" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="LevelUpScreen" type="LevelUpScreen" parent="UI" unique_id=679850049 node_paths=PackedStringArray("card1_button", "card2_button", "card3_button", "card1_icon", "card2_icon", "card3_icon", "card1_title", "card2_title", "card3_title", "card1_subtitle", "card2_subtitle", "card3_subtitle", "card1_description", "card2_description", "card3_description", "countdown_label")]
 card1_button = NodePath("Cards/Card1/Button")
 card2_button = NodePath("Cards/Card2/Button")

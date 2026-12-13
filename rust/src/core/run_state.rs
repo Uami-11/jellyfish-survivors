@@ -33,6 +33,8 @@ pub struct RunState {
     #[init(val = 0)]
     picks_taken: i32,
 
+    upgrade_history: Vec<String>,
+
     #[init(val = Stats::default())]
     pub stats: Stats,
 
@@ -54,6 +56,7 @@ impl RunState {
         self.owned_weapons.clear();
         self.owned_passives.clear();
         self.picks_taken = 0;
+        self.upgrade_history.clear();
         self.stats = Stats::default();
         self.running = true;
     }
@@ -139,12 +142,18 @@ impl RunState {
         self.picks_taken
     }
 
+    pub fn upgrade_history(&self) -> &[String] {
+        &self.upgrade_history
+    }
+
     pub fn add_weapon_level(&mut self, id: &str) {
         *self.owned_weapons.entry(id.to_string()).or_insert(0) += 1;
+        self.upgrade_history.push(id.to_string());
     }
 
     pub fn add_passive_level(&mut self, id: &str) {
         *self.owned_passives.entry(id.to_string()).or_insert(0) += 1;
+        self.upgrade_history.push(id.to_string());
     }
 
     pub fn register_pick(&mut self) {

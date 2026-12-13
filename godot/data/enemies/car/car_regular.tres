@@ -1,4 +1,4 @@
-[gd_resource type="EnemyData" format=3]
+[gd_resource type="EnemyData" format=3 uid="uid://dh2iqo2k63hlm"]
 
 [ext_resource type="SpriteFrames" uid="uid://d01nmqfogddu3" path="res://data/enemies/car/car_frames.tres" id="1_c4q50"]
 
@@ -17,7 +17,6 @@ unlock_time = 480.0
 sprite_frames = ExtResource("1_c4q50")
 anim_fps = 10.0
 behavior = 1
-tier = 0
 knockback_resist = 0.8
 dash_damage = 14.0
 turn_pause = 0.4

@@ -1,5 +1,6 @@
 use godot::classes::object::ConnectFlags;
 use godot::classes::{Input, InputMap, Node2D};
+use godot::global::randi_range;
 use godot::prelude::*;
 
 use crate::core::autoload;
@@ -125,6 +126,12 @@ impl GameWorld {
                 .emit(4.0, 0.4);
         }
 
+        if InputMap::singleton().has_action("debug_upgrade")
+            && input.is_action_just_pressed("debug_upgrade")
+        {
+            self.debug_grant_upgrades(10);
+        }
+
         if input.is_action_just_pressed("debug_sfx") {
             self.debug_sfx_index = 0;
             self.debug_sfx_timer = 0.0;
@@ -153,6 +160,37 @@ impl GameWorld {
                 .signals()
                 .music_intensity()
                 .emit(if self.debug_intensity { 1.0 } else { 0.0 }, 0.5);
+        }
+    }
+
+    fn debug_grant_upgrades(&mut self, count: usize) {
+        if !autoload::run_state(&self.base()).bind().is_running() {
+            return;
+        }
+
+        for _ in 0..count {
+            let choices = autoload::upgrade_pool(&self.base()).bind().roll();
+            if choices.is_empty() {
+                break;
+            }
+
+            let index = randi_range(0, choices.len() as i64 - 1) as usize;
+            let Some(choice) = choices.get(index).cloned() else {
+                break;
+            };
+
+            autoload::upgrade_pool(&self.base())
+                .bind_mut()
+                .apply_choice(&choice);
+
+            let events = autoload::events(&self.base());
+            events
+                .signals()
+                .upgrade_chosen()
+                .emit(&StringName::from(choice.id.as_str()));
+            events.signals().loadout_changed().emit();
+
+            godot_print!("debug_upgrade: {:?} {}", choice.kind, choice.id);
         }
     }
 
