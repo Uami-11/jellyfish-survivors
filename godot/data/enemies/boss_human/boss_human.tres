@@ -20,4 +20,4 @@ knockback_resist = 1.0
 attack_gap = 1.2
 beam_sprite_frames = ExtResource("1_eon0d")
 beam_duration = 0.4
-beam_damage = 60.0
+beam_damage = 111.1

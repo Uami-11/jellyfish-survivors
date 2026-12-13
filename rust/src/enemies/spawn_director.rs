@@ -61,6 +61,10 @@ pub struct SpawnDirector {
     boss_recurring_start: f64,
 
     #[export]
+    #[init(val = 960.0)]
+    spawn_variety_time: f64,
+
+    #[export]
     #[init(val = 200)]
     enemy_cap: i32,
 
@@ -205,7 +209,7 @@ impl INode for SpawnDirector {
         self.budget = (self.budget + effective_rate * delta).min(budget_cap);
         let active = self.manager.bind().get_active_count();
         if active < self.enemy_cap {
-            self.spawn_budget_enemies(minutes, player_x, endless);
+            self.spawn_budget_enemies(minutes, player_x, boss_active, endless);
 
             let active = self.manager.bind().get_active_count();
             let minimum = if boss_active {
@@ -214,7 +218,7 @@ impl INode for SpawnDirector {
                 curves::min_enemies(minutes)
             };
             if active < minimum && self.floor_timer >= FLOOR_INTERVAL {
-                if self.spawn_floor_enemy(minutes, player_x, endless) {
+                if self.spawn_floor_enemy(minutes, player_x, boss_active, endless) {
                     self.floor_timer = 0.0;
                 }
             }
@@ -243,7 +247,7 @@ impl SpawnDirector {
             return;
         }
 
-        let Some(data) = self.floor_data(0.0) else {
+        let Some(data) = self.floor_data(0.0, false) else {
             godot_warn!("SpawnDirector: roster has no enemy unlocked at time zero");
             return;
         };
@@ -269,11 +273,34 @@ impl SpawnDirector {
         self.next_side_left = true;
     }
 
-    fn spawn_budget_enemies(&mut self, minutes: f64, player_x: f32, endless: f32) {
+    fn spawn_budget_enemies(
+        &mut self,
+        minutes: f64,
+        player_x: f32,
+        boss_active: bool,
+        endless: f32,
+    ) {
         let elapsed = minutes * 60.0;
+
+        if elapsed < self.spawn_variety_time {
+            self.pending_spawn = None;
+            for _ in 0..MAX_SPAWNS_PER_FRAME {
+                let Some((data, cost, pack_size)) = self.pick_candidate(elapsed, boss_active, true)
+                else {
+                    break;
+                };
+                if !self.spawn_pack(data, pack_size, minutes, player_x, elapsed, endless) {
+                    break;
+                }
+                self.budget -= cost;
+            }
+            return;
+        }
+
         for _ in 0..MAX_SPAWNS_PER_FRAME {
             if self.pending_spawn.is_none() {
-                let Some((data, cost, pack_size)) = self.pick_candidate(elapsed) else {
+                let Some((data, cost, pack_size)) = self.pick_candidate(elapsed, false, false)
+                else {
                     break;
                 };
                 self.pending_spawn = Some(PendingSpawn {
@@ -289,33 +316,59 @@ impl SpawnDirector {
                 break;
             }
 
-            let side = self.choose_side(elapsed, player_x);
-            let origin = player_x + side * self.spawn_margin;
-            let mut spawned_any = false;
-            for index in 0..pending.pack_size {
-                let offset = (index as f32 - (pending.pack_size - 1) as f32 * 0.5) * 16.0;
-                let spawned = self.manager.bind_mut().spawn(
-                    pending.data.clone(),
-                    origin + offset,
-                    curves::hp_mult(minutes) * endless,
-                    curves::damage_mult(minutes) * endless,
-                    curves::speed_mult(minutes),
-                );
-                spawned_any |= spawned;
-            }
-            if !spawned_any {
+            if !self.spawn_pack(
+                pending.data,
+                pending.pack_size,
+                minutes,
+                player_x,
+                elapsed,
+                endless,
+            ) {
                 break;
             }
             self.budget -= pending.cost;
-            if elapsed < 20.0 {
-                self.next_side_left = !self.next_side_left;
-            }
         }
     }
 
-    fn spawn_floor_enemy(&mut self, minutes: f64, player_x: f32, endless: f32) -> bool {
+    fn spawn_pack(
+        &mut self,
+        data: Gd<EnemyData>,
+        pack_size: i32,
+        minutes: f64,
+        player_x: f32,
+        elapsed: f64,
+        endless: f32,
+    ) -> bool {
+        let side = self.choose_side(elapsed, player_x);
+        let origin = player_x + side * self.spawn_margin;
+        let mut spawned_any = false;
+        for index in 0..pack_size {
+            let offset = (index as f32 - (pack_size - 1) as f32 * 0.5) * 16.0;
+            let spawned = self.manager.bind_mut().spawn(
+                data.clone(),
+                origin + offset,
+                curves::hp_mult(minutes) * endless,
+                curves::damage_mult(minutes) * endless,
+                curves::speed_mult(minutes),
+            );
+            spawned_any |= spawned;
+        }
+        if spawned_any && elapsed < 20.0 {
+            self.next_side_left = !self.next_side_left;
+        }
+        spawned_any
+    }
+
+    fn spawn_floor_enemy(
+        &mut self,
+        minutes: f64,
+        player_x: f32,
+        boss_active: bool,
+        endless: f32,
+    ) -> bool {
         let elapsed = minutes * 60.0;
-        let Some(data) = self.floor_data(elapsed) else {
+        let exclude_big_bear = elapsed < self.spawn_variety_time && boss_active;
+        let Some(data) = self.floor_data(elapsed, exclude_big_bear) else {
             return false;
         };
         let side = self.choose_side(elapsed, player_x);
@@ -332,14 +385,23 @@ impl SpawnDirector {
         spawned
     }
 
-    fn floor_data(&self, elapsed: f64) -> Option<Gd<EnemyData>> {
+    fn floor_data(&self, elapsed: f64, exclude_big_bear: bool) -> Option<Gd<EnemyData>> {
         self.roster
             .iter_shared()
-            .filter(|data| data.bind().unlock_time <= elapsed)
+            .filter(|data| {
+                let values = data.bind();
+                values.unlock_time <= elapsed
+                    && (!exclude_big_bear || values.id != StringName::from("big_bear"))
+            })
             .min_by(|a, b| a.bind().threat_cost.total_cmp(&b.bind().threat_cost))
     }
 
-    fn pick_candidate(&self, elapsed: f64) -> Option<(Gd<EnemyData>, f64, i32)> {
+    fn pick_candidate(
+        &self,
+        elapsed: f64,
+        boss_active: bool,
+        budget_filtered: bool,
+    ) -> Option<(Gd<EnemyData>, f64, i32)> {
         let mut candidates = Vec::new();
         let mut total_weight = 0.0;
 
@@ -347,7 +409,10 @@ impl SpawnDirector {
             let (cost, weight, pack_size) = {
                 let values = data.bind();
                 let cost = values.threat_cost.max(0.0) as f64;
-                if values.unlock_time > elapsed || cost <= 0.0 {
+                if values.unlock_time > elapsed
+                    || cost <= 0.0
+                    || (budget_filtered && boss_active && values.id == StringName::from("big_bear"))
+                {
                     continue;
                 }
                 let pack_min = values.pack_min.max(1);
@@ -357,9 +422,13 @@ impl SpawnDirector {
                 } else {
                     godot::global::randi_range(pack_min as i64, pack_max as i64) as i32
                 };
+                let pack_cost = cost * pack_size as f64;
+                if budget_filtered && pack_cost > self.budget {
+                    continue;
+                }
                 let ramp = ((elapsed - values.unlock_time) / INTRO_RAMP_SECONDS).clamp(0.0, 1.0);
                 (
-                    cost * pack_size as f64,
+                    pack_cost,
                     values.spawn_weight.max(0.0) as f64 * ramp,
                     pack_size,
                 )

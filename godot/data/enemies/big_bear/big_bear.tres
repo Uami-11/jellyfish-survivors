@@ -5,9 +5,9 @@
 [resource]
 id = &"big_bear"
 display_name = "Big Bear"
-max_hp = 150.0
-speed = 22.0
-contact_damage = 18.0
+max_hp = 200.0
+speed = 75.0
+contact_damage = 36.0
 half_width = 36.0
 honey_value = 60
 unlock_time = 150.0

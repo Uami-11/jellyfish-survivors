@@ -230,7 +230,7 @@ impl Player {
             self.heal_current_hp_fraction(0.5);
             self.next_level_heal += 5;
         }
-        self.heal_max_hp_fraction(0.2);
+        self.heal_current_hp_fraction(0.2);
     }
 
     fn heal_current_hp_fraction(&mut self, fraction: f32) {
