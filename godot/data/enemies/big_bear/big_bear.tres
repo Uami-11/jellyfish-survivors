@@ -6,8 +6,8 @@
 id = &"big_bear"
 display_name = "Big Bear"
 max_hp = 200.0
-speed = 75.0
-contact_damage = 36.0
+speed = 55.0
+contact_damage = 20.0
 half_width = 36.0
 honey_value = 60
 unlock_time = 150.0

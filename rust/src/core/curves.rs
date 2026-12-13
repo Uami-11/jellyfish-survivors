@@ -33,6 +33,32 @@ pub fn speed_mult(minutes: f64) -> f32 {
     (1.0 + late_minutes(minutes) * 0.03).min(1.30) as f32
 }
 
+pub const HP_DOUBLE_TIME: f64 = 180.0;
+
+pub const HP_MID_TIME: f64 = 480.0;
+
+pub const HP_MID_MULTIPLIER: f32 = 1.5;
+
+pub const ENDLESS_HP_INTERVAL: f64 = 300.0;
+
+pub const ENDLESS_HP_MULTIPLIER: f32 = 1.5;
+
+pub fn health_multiplier(elapsed: f64, endless_minutes: f64) -> f32 {
+    let mut multiplier = 1.0;
+
+    if elapsed >= HP_DOUBLE_TIME {
+        multiplier *= 2.0;
+    }
+    if elapsed >= HP_MID_TIME {
+        multiplier *= HP_MID_MULTIPLIER;
+    }
+
+    let stacks = (endless_minutes.max(0.0) * 60.0 / ENDLESS_HP_INTERVAL).floor() as i32;
+    multiplier *= ENDLESS_HP_MULTIPLIER.powi(stacks);
+
+    multiplier
+}
+
 pub const ENDLESS_GROWTH_PER_MINUTE: f64 = 1.5;
 
 pub fn endless_multiplier(endless_minutes: f64) -> f32 {
@@ -76,6 +102,20 @@ mod tests {
         assert!((damage_mult(5.0) - 1.4).abs() < 0.001);
         assert_eq!(min_enemies(0.0), 3);
         assert_eq!(min_enemies(20.0), 40);
+    }
+
+    #[test]
+    fn health_scaling_hits_milestones_and_endless() {
+        assert!((health_multiplier(0.0, 0.0) - 1.0).abs() < f32::EPSILON);
+        assert!((health_multiplier(179.9, 0.0) - 1.0).abs() < f32::EPSILON);
+        assert!((health_multiplier(180.0, 0.0) - 2.0).abs() < f32::EPSILON);
+        assert!((health_multiplier(479.9, 0.0) - 2.0).abs() < f32::EPSILON);
+        assert!((health_multiplier(480.0, 0.0) - 3.0).abs() < f32::EPSILON);
+        assert!((health_multiplier(600.0, 0.0) - 3.0).abs() < f32::EPSILON);
+        assert!((health_multiplier(600.0, 4.99) - 3.0).abs() < 0.001);
+        assert!((health_multiplier(600.0, 5.0) - 4.5).abs() < 0.001);
+        assert!((health_multiplier(600.0, 10.0) - 6.75).abs() < 0.001);
+        assert!((health_multiplier(-30.0, -5.0) - 1.0).abs() < f32::EPSILON);
     }
 
     #[test]

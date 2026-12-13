@@ -320,7 +320,6 @@ impl Enemy {
                     self.boss_state = BossState::Idle;
                     self.state_timer = attack_gap;
                 }
-                self.set_sprite_flip(distance < 0.0);
             }
             BossState::Idle => {
                 self.state_timer -= delta;
@@ -361,6 +360,14 @@ impl Enemy {
                     self.finish_boss_attack(attack_gap);
                 }
             }
+        }
+
+        let facing = match self.boss_state {
+            BossState::BeamTelegraph | BossState::BeamFire => self.beam_direction,
+            _ => (player_x - self.x).signum(),
+        };
+        if facing != 0.0 {
+            self.set_sprite_flip(facing < 0.0);
         }
     }
 

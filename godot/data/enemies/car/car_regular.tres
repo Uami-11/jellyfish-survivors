@@ -18,5 +18,5 @@ sprite_frames = ExtResource("1_c4q50")
 anim_fps = 10.0
 behavior = 1
 knockback_resist = 0.8
-dash_damage = 14.0
+dash_damage = 66.0
 turn_pause = 0.4

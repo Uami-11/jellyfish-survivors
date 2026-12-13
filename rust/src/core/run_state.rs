@@ -151,6 +151,10 @@ impl RunState {
         self.stats
     }
 
+    pub fn health_multiplier(&self) -> f32 {
+        curves::health_multiplier(self.elapsed_time, self.endless_minutes())
+    }
+
     pub fn set_stats(&mut self, stats: Stats) {
         self.stats = stats;
     }

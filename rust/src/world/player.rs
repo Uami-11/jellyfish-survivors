@@ -30,6 +30,9 @@ pub struct Player {
     #[init(val = 100.0)]
     effective_max_hp: f32,
 
+    #[init(val = 1.0)]
+    health_multiplier_applied: f32,
+
     #[export]
     #[init(val = 16.0)]
     pub half_width: f32,
@@ -220,6 +223,7 @@ impl IArea2D for Player {
         }
 
         self.tick_iframes(delta);
+        self.sync_health_scaling();
     }
 }
 
@@ -275,8 +279,7 @@ impl Player {
     }
 
     fn on_loadout_changed(&mut self) {
-        let stats = autoload::run_state(&self.base()).bind().stats();
-        let new_max = self.max_hp * stats.max_hp;
+        let new_max = self.scaled_max_hp();
         let difference = new_max - self.effective_max_hp;
         self.effective_max_hp = new_max;
 
@@ -284,6 +287,42 @@ impl Player {
             self.current_hp = (self.current_hp + difference).clamp(0.0, self.effective_max_hp);
             self.base_mut().queue_redraw();
         }
+    }
+
+    fn scaled_max_hp(&self) -> f32 {
+        let state = autoload::run_state(&self.base());
+        let state = state.bind();
+        self.max_hp * state.stats().max_hp * state.health_multiplier()
+    }
+
+    fn sync_health_scaling(&mut self) {
+        if self.dead {
+            return;
+        }
+
+        let multiplier = autoload::run_state(&self.base()).bind().health_multiplier();
+        let applied = self.health_multiplier_applied;
+        if multiplier == applied {
+            return;
+        }
+
+        self.health_multiplier_applied = multiplier;
+        self.effective_max_hp = self.scaled_max_hp();
+
+        if multiplier > applied {
+            let factor = multiplier / applied;
+            self.current_hp = (self.current_hp * factor).min(self.effective_max_hp);
+            godot_print!(
+                "Player: health scaling {}x -> {:.0}/{:.0}",
+                multiplier,
+                self.current_hp,
+                self.effective_max_hp
+            );
+        } else {
+            self.current_hp = self.current_hp.min(self.effective_max_hp);
+        }
+
+        self.base_mut().queue_redraw();
     }
 
     fn apply_facing(&mut self) {
