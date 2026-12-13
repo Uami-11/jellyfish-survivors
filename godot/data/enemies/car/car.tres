@@ -5,7 +5,7 @@
 [resource]
 id = &"car"
 display_name = "Car"
-max_hp = 1000.0
+max_hp = 800.0
 speed = 90.0
 contact_damage = 6.0
 half_width = 24.0
@@ -16,5 +16,5 @@ anim_fps = 10.0
 behavior = 1
 tier = 1
 knockback_resist = 0.8
-dash_damage = 66.6
+dash_damage = 35.0
 turn_pause = 0.4
