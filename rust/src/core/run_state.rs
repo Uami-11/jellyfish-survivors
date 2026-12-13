@@ -40,6 +40,12 @@ pub struct RunState {
 
     #[init(val = true)]
     running: bool,
+
+    #[init(val = false)]
+    endless: bool,
+
+    #[init(val = 0.0)]
+    endless_started_at: f64,
 }
 
 #[godot_api]
@@ -59,6 +65,8 @@ impl RunState {
         self.upgrade_history.clear();
         self.stats = Stats::default();
         self.running = true;
+        self.endless = false;
+        self.endless_started_at = 0.0;
     }
 
     #[func]
@@ -122,6 +130,23 @@ impl RunState {
 }
 
 impl RunState {
+    pub fn start_endless(&mut self) {
+        self.endless = true;
+        self.endless_started_at = self.elapsed_time;
+    }
+
+    pub fn is_endless(&self) -> bool {
+        self.endless
+    }
+
+    pub fn endless_minutes(&self) -> f64 {
+        if self.endless {
+            ((self.elapsed_time - self.endless_started_at) / 60.0).max(0.0)
+        } else {
+            0.0
+        }
+    }
+
     pub fn stats(&self) -> Stats {
         self.stats
     }

@@ -13,6 +13,12 @@ const INTRO_RAMP_SECONDS: f64 = 30.0;
 const BUDGET_HORIZON_SECONDS: f64 = 5.0;
 const MAX_SPAWNS_PER_FRAME: i32 = 4;
 
+struct PendingSpawn {
+    data: Gd<EnemyData>,
+    cost: f64,
+    pack_size: i32,
+}
+
 #[derive(GodotClass)]
 #[class(init, base=Node)]
 pub struct SpawnDirector {
@@ -47,8 +53,12 @@ pub struct SpawnDirector {
     boss_first_time: f64,
 
     #[export]
-    #[init(val = 300.0)]
+    #[init(val = 180.0)]
     boss_interval: f64,
+
+    #[export]
+    #[init(val = 960.0)]
+    boss_recurring_start: f64,
 
     #[export]
     #[init(val = 200)]
@@ -91,6 +101,11 @@ pub struct SpawnDirector {
     #[init(val = 660.0)]
     next_boss_time: f64,
 
+    #[init(val = false)]
+    recurring_bosses_started: bool,
+
+    pending_spawn: Option<PendingSpawn>,
+
     #[init(val = 0)]
     car_spawns: i32,
 
@@ -99,9 +114,6 @@ pub struct SpawnDirector {
 
     #[init(val = 0)]
     previous_car_count: i32,
-
-    #[init(val = 0)]
-    previous_boss_count: i32,
 }
 
 #[godot_api]
@@ -114,9 +126,13 @@ impl INode for SpawnDirector {
 
     fn process(&mut self, delta: f64) {
         let run_state = autoload::run_state(&self.base());
-        let (running, minutes) = {
+        let (running, minutes, endless_minutes) = {
             let state = run_state.bind();
-            (state.is_running(), state.elapsed_minutes())
+            (
+                state.is_running(),
+                state.elapsed_minutes(),
+                state.endless_minutes(),
+            )
         };
         if !running {
             return;
@@ -139,6 +155,7 @@ impl INode for SpawnDirector {
                 self.spawn_rate_quadratic,
             )
         };
+        let endless = curves::endless_multiplier(endless_minutes);
         self.floor_timer += delta;
         self.debug_timer += delta;
 
@@ -155,26 +172,40 @@ impl INode for SpawnDirector {
         if self.previous_car_count > 0 && car_count == 0 {
             self.next_car_time = elapsed_seconds(minutes) + self.car_interval;
         }
-        if self.previous_boss_count > 0 && boss_count == 0 {
-            self.next_boss_time = elapsed_seconds(minutes) + self.boss_interval;
-        }
         self.previous_car_count = car_count;
-        self.previous_boss_count = boss_count;
 
         let now = elapsed_seconds(minutes);
-        if boss_count == 0 && now >= self.next_boss_time {
-            self.spawn_boss(now, player_x);
-        } else if car_count == 0 && boss_count == 0 && now >= self.next_car_time {
-            self.spawn_car(now, player_x);
+        let endless_mode = run_state.bind().is_endless();
+        if endless_mode {
+            if !self.recurring_bosses_started {
+                self.next_boss_time = now.max(self.boss_recurring_start);
+                self.recurring_bosses_started = true;
+            }
+            if now >= self.next_boss_time && self.spawn_boss(now, player_x, endless) {
+                self.next_boss_time = now + self.boss_interval.max(0.1);
+            }
+        } else if boss_count == 0 && now >= self.next_boss_time {
+            if self.spawn_boss(now, player_x, endless) {
+                self.next_boss_time = f64::MAX;
+            }
+        }
+
+        let boss_count = self.manager.bind().count_tier(EnemyTier::Boss);
+        if car_count == 0 && boss_count == 0 && now >= self.next_car_time {
+            self.spawn_car(now, player_x, endless);
         }
 
         let boss_active = boss_count > 0;
         let effective_rate = if boss_active { rate * 0.4 } else { rate };
-        self.budget =
-            (self.budget + effective_rate * delta).min(effective_rate * BUDGET_HORIZON_SECONDS);
+        let budget_cap = (effective_rate * BUDGET_HORIZON_SECONDS).max(
+            self.pending_spawn
+                .as_ref()
+                .map_or(0.0, |pending| pending.cost),
+        );
+        self.budget = (self.budget + effective_rate * delta).min(budget_cap);
         let active = self.manager.bind().get_active_count();
         if active < self.enemy_cap {
-            self.spawn_budget_enemies(minutes, player_x, boss_active);
+            self.spawn_budget_enemies(minutes, player_x, endless);
 
             let active = self.manager.bind().get_active_count();
             let minimum = if boss_active {
@@ -183,7 +214,7 @@ impl INode for SpawnDirector {
                 curves::min_enemies(minutes)
             };
             if active < minimum && self.floor_timer >= FLOOR_INTERVAL {
-                if self.spawn_floor_enemy(minutes, player_x, boss_active) {
+                if self.spawn_floor_enemy(minutes, player_x, endless) {
                     self.floor_timer = 0.0;
                 }
             }
@@ -193,11 +224,12 @@ impl INode for SpawnDirector {
             self.debug_timer -= 10.0;
             let state = run_state.bind();
             godot_print!(
-                "director: time={:.0}s active={} rate={:.2}/s hp={:.2} level={} honey={}",
+                "director: time={:.0}s active={} rate={:.2}/s hp={:.2} endless={:.2}x level={} honey={}",
                 state.get_elapsed_time(),
                 self.manager.bind().get_active_count(),
                 rate,
-                curves::hp_mult(minutes),
+                curves::hp_mult(minutes) * endless,
+                endless,
                 state.get_level(),
                 state.get_honey_total()
             );
@@ -211,7 +243,7 @@ impl SpawnDirector {
             return;
         }
 
-        let Some(data) = self.floor_data(0.0, false) else {
+        let Some(data) = self.floor_data(0.0) else {
             godot_warn!("SpawnDirector: roster has no enemy unlocked at time zero");
             return;
         };
@@ -237,22 +269,36 @@ impl SpawnDirector {
         self.next_side_left = true;
     }
 
-    fn spawn_budget_enemies(&mut self, minutes: f64, player_x: f32, boss_active: bool) {
+    fn spawn_budget_enemies(&mut self, minutes: f64, player_x: f32, endless: f32) {
         let elapsed = minutes * 60.0;
         for _ in 0..MAX_SPAWNS_PER_FRAME {
-            let Some((data, cost, pack_size)) = self.pick_candidate(elapsed, boss_active) else {
+            if self.pending_spawn.is_none() {
+                let Some((data, cost, pack_size)) = self.pick_candidate(elapsed) else {
+                    break;
+                };
+                self.pending_spawn = Some(PendingSpawn {
+                    data,
+                    cost,
+                    pack_size,
+                });
+            }
+
+            let pending = self.pending_spawn.take().expect("pending spawn was set");
+            if pending.cost > self.budget {
+                self.pending_spawn = Some(pending);
                 break;
-            };
+            }
+
             let side = self.choose_side(elapsed, player_x);
             let origin = player_x + side * self.spawn_margin;
             let mut spawned_any = false;
-            for index in 0..pack_size {
-                let offset = (index as f32 - (pack_size - 1) as f32 * 0.5) * 16.0;
+            for index in 0..pending.pack_size {
+                let offset = (index as f32 - (pending.pack_size - 1) as f32 * 0.5) * 16.0;
                 let spawned = self.manager.bind_mut().spawn(
-                    data.clone(),
+                    pending.data.clone(),
                     origin + offset,
-                    curves::hp_mult(minutes),
-                    curves::damage_mult(minutes),
+                    curves::hp_mult(minutes) * endless,
+                    curves::damage_mult(minutes) * endless,
                     curves::speed_mult(minutes),
                 );
                 spawned_any |= spawned;
@@ -260,24 +306,24 @@ impl SpawnDirector {
             if !spawned_any {
                 break;
             }
-            self.budget -= cost;
+            self.budget -= pending.cost;
             if elapsed < 20.0 {
                 self.next_side_left = !self.next_side_left;
             }
         }
     }
 
-    fn spawn_floor_enemy(&mut self, minutes: f64, player_x: f32, boss_active: bool) -> bool {
+    fn spawn_floor_enemy(&mut self, minutes: f64, player_x: f32, endless: f32) -> bool {
         let elapsed = minutes * 60.0;
-        let Some(data) = self.floor_data(elapsed, boss_active) else {
+        let Some(data) = self.floor_data(elapsed) else {
             return false;
         };
         let side = self.choose_side(elapsed, player_x);
         let spawned = self.manager.bind_mut().spawn(
             data,
             player_x + side * self.spawn_margin,
-            curves::hp_mult(minutes),
-            curves::damage_mult(minutes),
+            curves::hp_mult(minutes) * endless,
+            curves::damage_mult(minutes) * endless,
             curves::speed_mult(minutes),
         );
         if spawned && elapsed < 20.0 {
@@ -286,18 +332,14 @@ impl SpawnDirector {
         spawned
     }
 
-    fn floor_data(&self, elapsed: f64, boss_active: bool) -> Option<Gd<EnemyData>> {
+    fn floor_data(&self, elapsed: f64) -> Option<Gd<EnemyData>> {
         self.roster
             .iter_shared()
-            .filter(|data| {
-                let values = data.bind();
-                values.unlock_time <= elapsed
-                    && (!boss_active || values.id != StringName::from("big_bear"))
-            })
+            .filter(|data| data.bind().unlock_time <= elapsed)
             .min_by(|a, b| a.bind().threat_cost.total_cmp(&b.bind().threat_cost))
     }
 
-    fn pick_candidate(&self, elapsed: f64, boss_active: bool) -> Option<(Gd<EnemyData>, f64, i32)> {
+    fn pick_candidate(&self, elapsed: f64) -> Option<(Gd<EnemyData>, f64, i32)> {
         let mut candidates = Vec::new();
         let mut total_weight = 0.0;
 
@@ -305,10 +347,7 @@ impl SpawnDirector {
             let (cost, weight, pack_size) = {
                 let values = data.bind();
                 let cost = values.threat_cost.max(0.0) as f64;
-                if values.unlock_time > elapsed
-                    || cost <= 0.0
-                    || (boss_active && values.id == StringName::from("big_bear"))
-                {
+                if values.unlock_time > elapsed || cost <= 0.0 {
                     continue;
                 }
                 let pack_min = values.pack_min.max(1);
@@ -318,14 +357,9 @@ impl SpawnDirector {
                 } else {
                     godot::global::randi_range(pack_min as i64, pack_max as i64) as i32
                 };
-                let pack_cost = cost * pack_size as f64;
-                if pack_cost > self.budget {
-                    continue;
-                }
-
                 let ramp = ((elapsed - values.unlock_time) / INTRO_RAMP_SECONDS).clamp(0.0, 1.0);
                 (
-                    pack_cost,
+                    cost * pack_size as f64,
                     values.spawn_weight.max(0.0) as f64 * ramp,
                     pack_size,
                 )
@@ -369,14 +403,14 @@ impl SpawnDirector {
         }
     }
 
-    fn spawn_car(&mut self, now: f64, player_x: f32) {
+    fn spawn_car(&mut self, now: f64, player_x: f32, endless: f32) {
         let data = (*self.car_data).clone();
         let side = if randf() < 0.5 { -1.0 } else { 1.0 };
         let spawned = self.manager.bind_mut().spawn(
             data,
             player_x + side * 300.0,
-            (1.0 + self.car_spawns as f32 * 0.6) * curves::late_hp_mult(now / 60.0),
-            curves::damage_mult(now / 60.0),
+            (1.0 + self.car_spawns as f32 * 0.6) * curves::late_hp_mult(now / 60.0) * endless,
+            curves::damage_mult(now / 60.0) * endless,
             curves::speed_mult(now / 60.0),
         );
         if spawned {
@@ -386,25 +420,24 @@ impl SpawnDirector {
         }
     }
 
-    fn spawn_boss(&mut self, now: f64, player_x: f32) {
+    fn spawn_boss(&mut self, now: f64, player_x: f32, endless: f32) -> bool {
         let data = (*self.boss_data).clone();
         let facing = self.player.bind().get_facing() as f32;
         let spawned = self.manager.bind_mut().spawn(
             data,
             player_x - facing * 300.0,
-            (1.0 + self.boss_spawns as f32 * 0.6) * curves::late_hp_mult(now / 60.0),
-            curves::damage_mult(now / 60.0),
+            (1.0 + self.boss_spawns as f32 * 0.6) * curves::late_hp_mult(now / 60.0) * endless,
+            curves::damage_mult(now / 60.0) * endless,
             curves::speed_mult(now / 60.0),
         );
         if spawned {
             self.boss_spawns += 1;
-            self.next_boss_time = f64::MAX;
-            self.previous_boss_count = 1;
             autoload::events(&self.base())
                 .signals()
                 .boss_spawned()
                 .emit();
         }
+        spawned
     }
 }
 

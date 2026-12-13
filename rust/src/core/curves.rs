@@ -33,6 +33,12 @@ pub fn speed_mult(minutes: f64) -> f32 {
     (1.0 + late_minutes(minutes) * 0.03).min(1.30) as f32
 }
 
+pub const ENDLESS_GROWTH_PER_MINUTE: f64 = 1.5;
+
+pub fn endless_multiplier(endless_minutes: f64) -> f32 {
+    ENDLESS_GROWTH_PER_MINUTE.powf(endless_minutes.max(0.0)) as f32
+}
+
 const XP_EXPONENT: f64 = 2.4;
 
 const XP_SCALE: f64 = 1.0;
@@ -65,11 +71,20 @@ mod tests {
 
     #[test]
     fn scaling_curves_match_targets() {
-        assert!((hp_mult(11.0) - 3.53).abs() < 0.001);
-        assert!((hp_mult(20.0) - 7.4).abs() < 0.001);
+        assert!((hp_mult(11.0) - 3.83).abs() < 0.001);
+        assert!((hp_mult(20.0) - 8.15).abs() < 0.001);
         assert!((damage_mult(5.0) - 1.4).abs() < 0.001);
         assert_eq!(min_enemies(0.0), 3);
         assert_eq!(min_enemies(20.0), 40);
+    }
+
+    #[test]
+    fn endless_multiplier_compounds_per_minute() {
+        assert!((endless_multiplier(0.0) - 1.0).abs() < 0.001);
+        assert!((endless_multiplier(1.0) - 1.5).abs() < 0.001);
+        assert!((endless_multiplier(2.0) - 2.25).abs() < 0.001);
+        assert!((endless_multiplier(5.0) - 7.59375).abs() < 0.001);
+        assert!((endless_multiplier(-3.0) - 1.0).abs() < f32::EPSILON);
     }
 
     #[test]

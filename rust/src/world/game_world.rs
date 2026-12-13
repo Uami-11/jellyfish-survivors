@@ -15,9 +15,6 @@ pub struct GameWorld {
 
     #[init(val = false)]
     game_over: bool,
-
-    #[init(val = false)]
-    endless_mode: bool,
 }
 
 #[godot_api]
@@ -104,7 +101,8 @@ impl GameWorld {
         godot_print!("enemy_died: x={x:.1}, id={}, kills={kills}", data.bind().id);
 
         let values = data.bind();
-        if !self.endless_mode
+        let endless = autoload::run_state(&self.base()).bind().is_endless();
+        if !endless
             && values.tier == crate::data::enemy_data::EnemyTier::Boss
             && values.id == StringName::from("boss_human")
         {
@@ -131,9 +129,9 @@ impl GameWorld {
     }
 
     fn on_endless_mode_started(&mut self) {
-        self.endless_mode = true;
-        autoload::run_state(&self.base())
-            .bind_mut()
-            .set_running(true);
+        let mut run_state = autoload::run_state(&self.base());
+        let mut state = run_state.bind_mut();
+        state.start_endless();
+        state.set_running(true);
     }
 }
