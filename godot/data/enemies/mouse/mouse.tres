@@ -5,9 +5,9 @@
 [resource]
 id = &"mouse"
 display_name = "Mouse"
-max_hp = 60.0
-speed = 250.0
-contact_damage = 20.0
+max_hp = 20.0
+speed = 180.0
+contact_damage = 4.0
 half_width = 7.0
 honey_value = 10
 threat_cost = 0.5

@@ -10,4 +10,5 @@ speed = 40.0
 contact_damage = 20.0
 half_width = 16.0
 honey_value = 10
+spawn_weight = 2.0
 sprite_frames = ExtResource("1_gtj7g")
