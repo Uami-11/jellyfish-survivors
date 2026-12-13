@@ -116,6 +116,22 @@ impl UpgradePool {
             .find(|weapon| weapon.bind().id.to_string() == id)
     }
 
+    pub fn icon_for(&self, id: &str) -> Option<Gd<Texture2D>> {
+        for weapon in self.weapons.iter_shared() {
+            let data = weapon.bind();
+            if data.id.to_string() == id {
+                return weapon_icon(&data);
+            }
+        }
+        for passive in self.passives.iter_shared() {
+            let data = passive.bind();
+            if data.id.to_string() == id {
+                return data.icon.clone();
+            }
+        }
+        None
+    }
+
     pub fn first_weapon_id(&self) -> Option<String> {
         self.weapons
             .iter_shared()
