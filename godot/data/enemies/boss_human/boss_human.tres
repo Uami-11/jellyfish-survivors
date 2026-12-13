@@ -6,8 +6,8 @@
 [resource]
 id = &"boss_human"
 display_name = "Boss Human"
-max_hp = 4000.0
-speed = 20.0
+max_hp = 11000.0
+speed = 75.0
 contact_damage = 20.0
 half_width = 14.0
 honey_value = 1000
@@ -20,3 +20,4 @@ knockback_resist = 1.0
 attack_gap = 1.2
 beam_sprite_frames = ExtResource("1_eon0d")
 beam_duration = 0.4
+beam_damage = 60.0
