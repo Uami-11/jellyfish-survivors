@@ -1,4 +1,4 @@
-use godot::classes::{Node2D, PackedScene};
+use godot::classes::{Input, InputMap, Node2D, PackedScene};
 use godot::global::{randf_range, randi_range};
 use godot::prelude::*;
 
@@ -280,6 +280,49 @@ impl EnemyManager {
             .count() as i32
     }
 
+    fn debug_kill_target(&mut self) {
+        let player_x = self.player.bind().get_x();
+        let mut best: Option<(i32, f32, Gd<Enemy>)> = None;
+
+        for enemy in &self.enemies {
+            let (dead, tier, x) = {
+                let enemy = enemy.bind();
+                (enemy.is_dead(), enemy.get_tier(), enemy.get_x())
+            };
+            if dead {
+                continue;
+            }
+
+            let rank = match tier {
+                EnemyTier::Boss => 2,
+                EnemyTier::MiniBoss => 1,
+                EnemyTier::Normal => 0,
+            };
+            let distance = (x - player_x).abs();
+            let better = best.as_ref().map_or(true, |(best_rank, best_distance, _)| {
+                rank > *best_rank || (rank == *best_rank && distance < *best_distance)
+            });
+            if better {
+                best = Some((rank, distance, enemy.clone()));
+            }
+        }
+
+        let Some((_, _, enemy)) = best else {
+            return;
+        };
+
+        let (label, tier) = {
+            let enemy = enemy.bind();
+            let label = enemy.get_data().map_or_else(
+                || "unknown".to_string(),
+                |data| data.bind().display_name.to_string(),
+            );
+            (label, enemy.get_tier())
+        };
+        godot_print!("debug_kill: {} ({:?})", label, tier);
+        self.kill(enemy);
+    }
+
     #[func]
     pub fn get_side_counts(&self, player_x: f32) -> Vector2i {
         let mut left = 0;
@@ -302,6 +345,12 @@ impl INode2D for EnemyManager {
     }
 
     fn process(&mut self, delta: f64) {
+        if InputMap::singleton().has_action("debug_kill")
+            && Input::singleton().is_action_just_pressed("debug_kill")
+        {
+            self.debug_kill_target();
+        }
+
         let (player_x, player_facing, player_half_width) = {
             let player = self.player.bind();
             (player.get_x(), player.get_facing(), player.half_width)
