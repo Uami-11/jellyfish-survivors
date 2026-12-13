@@ -281,25 +281,11 @@ impl SpawnDirector {
         endless: f32,
     ) {
         let elapsed = minutes * 60.0;
-
-        if elapsed < self.spawn_variety_time {
-            self.pending_spawn = None;
-            for _ in 0..MAX_SPAWNS_PER_FRAME {
-                let Some((data, cost, pack_size)) = self.pick_candidate(elapsed, boss_active, true)
-                else {
-                    break;
-                };
-                if !self.spawn_pack(data, pack_size, minutes, player_x, elapsed, endless) {
-                    break;
-                }
-                self.budget -= cost;
-            }
-            return;
-        }
+        let exclude_big_bear = elapsed < self.spawn_variety_time && boss_active;
 
         for _ in 0..MAX_SPAWNS_PER_FRAME {
             if self.pending_spawn.is_none() {
-                let Some((data, cost, pack_size)) = self.pick_candidate(elapsed, false, false)
+                let Some((data, cost, pack_size)) = self.pick_candidate(elapsed, exclude_big_bear)
                 else {
                     break;
                 };
@@ -399,8 +385,7 @@ impl SpawnDirector {
     fn pick_candidate(
         &self,
         elapsed: f64,
-        boss_active: bool,
-        budget_filtered: bool,
+        exclude_big_bear: bool,
     ) -> Option<(Gd<EnemyData>, f64, i32)> {
         let mut candidates = Vec::new();
         let mut total_weight = 0.0;
@@ -411,7 +396,7 @@ impl SpawnDirector {
                 let cost = values.threat_cost.max(0.0) as f64;
                 if values.unlock_time > elapsed
                     || cost <= 0.0
-                    || (budget_filtered && boss_active && values.id == StringName::from("big_bear"))
+                    || (exclude_big_bear && values.id == StringName::from("big_bear"))
                 {
                     continue;
                 }
@@ -423,9 +408,6 @@ impl SpawnDirector {
                     godot::global::randi_range(pack_min as i64, pack_max as i64) as i32
                 };
                 let pack_cost = cost * pack_size as f64;
-                if budget_filtered && pack_cost > self.budget {
-                    continue;
-                }
                 let ramp = ((elapsed - values.unlock_time) / INTRO_RAMP_SECONDS).clamp(0.0, 1.0);
                 (
                     pack_cost,

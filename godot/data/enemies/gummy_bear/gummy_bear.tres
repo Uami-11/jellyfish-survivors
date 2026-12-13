@@ -6,7 +6,7 @@
 id = &"gummy_bear"
 display_name = "Gummy Bear"
 max_hp = 40.0
-speed = 35.0
+speed = 40.0
 contact_damage = 20.0
 half_width = 16.0
 honey_value = 10
