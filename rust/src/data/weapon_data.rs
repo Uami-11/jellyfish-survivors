@@ -83,8 +83,6 @@ pub struct WeaponData {
     #[init(val = 1.0)]
     pub visual_scale: f32,
 
-    /// Render order for this weapon's visuals (projectiles). Higher draws on
-    /// top; `0` keeps the default layer behind the player's attack effects.
     #[export]
     #[init(val = 0)]
     pub z_index: i32,

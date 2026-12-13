@@ -5,8 +5,6 @@ use godot::prelude::*;
 
 use crate::core::autoload;
 
-/// Cursor state for the icon strip. Kept separate from the node so the wrap
-/// rules can be unit tested without a running engine.
 #[derive(Clone, Copy, Default)]
 struct Layout {
     icon: Vector2,
@@ -21,8 +19,6 @@ struct Layout {
 }
 
 impl Layout {
-    /// Returns the position for the next icon, advancing the cursor. `None` means
-    /// the strip has run out of vertical room.
     fn take(&mut self) -> Option<Vector2> {
         if self.cursor.x + self.icon.x > self.right_edge {
             self.cursor.x = self.origin.x;
@@ -161,8 +157,6 @@ impl UpgradeIcons {
 
     fn spawn_icon(&mut self, texture: &Gd<Texture2D>, position: Vector2) {
         let mut icon = TextureRect::new_alloc();
-        // Remove the texture-size minimum before setting the size, otherwise
-        // `set_size` is clamped to the texture's original dimensions.
         icon.set_expand_mode(ExpandMode::IGNORE_SIZE);
         icon.set_texture(Some(texture));
         icon.set_position(position);
@@ -211,7 +205,6 @@ mod tests {
         let mut layout = layout();
         let positions: Vec<Vector2> = (0..79).filter_map(|_| layout.take()).collect();
 
-        // 26 icons per row, 3 rows fit above the top border.
         assert_eq!(positions[26], Vector2::new(8.0, 38.0));
         assert_eq!(positions[52], Vector2::new(8.0, 56.0));
         assert_eq!(positions[78], Vector2::new(8.0, 183.0));

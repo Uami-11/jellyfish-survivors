@@ -1,4 +1,4 @@
-use godot::classes::{Input, InputMap, Node};
+use godot::classes::Node;
 use godot::global::randf;
 use godot::prelude::*;
 
@@ -162,17 +162,6 @@ impl INode for SpawnDirector {
         self.previous_boss_count = boss_count;
 
         let now = elapsed_seconds(minutes);
-        if InputMap::singleton().has_action("debug_car")
-            && Input::singleton().is_action_just_pressed("debug_car")
-        {
-            self.spawn_car(now, player_x);
-        }
-        if InputMap::singleton().has_action("debug_boss")
-            && Input::singleton().is_action_just_pressed("debug_boss")
-        {
-            self.spawn_boss(now, player_x);
-        }
-
         if boss_count == 0 && now >= self.next_boss_time {
             self.spawn_boss(now, player_x);
         } else if car_count == 0 && boss_count == 0 && now >= self.next_car_time {
