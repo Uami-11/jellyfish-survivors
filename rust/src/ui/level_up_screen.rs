@@ -105,6 +105,10 @@ impl IControl for LevelUpScreen {
             return;
         }
 
+        if self.base().get_tree().is_paused() {
+            return;
+        }
+
         self.lockout = (self.lockout - delta as f32).max(0.0);
         self.auto_pick_timer = (self.auto_pick_timer - delta as f32).max(0.0);
 
